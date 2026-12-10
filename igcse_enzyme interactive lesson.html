@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edexcel IGCSE Biology: Enzymes Interactive Companion</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            nexusBg: '#F8FAFA',
+            nexusNavy: '#123B4A',
+            nexusGrey: '#60747A',
+            nexusBlue: '#00AFD7',
+            nexusTeal: '#17657A',
+            nexusGreen: '#C4D600',
+            nexusCoral: '#E76F51',
+            nexusAmber: '#F4B942',
+            nexusBorder: '#DCE5E7'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Base design system styles */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background-color: #F8FAFA;
+      color: #123B4A;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    /* Custom Scrollbar for horizontal tabs on mobile */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Smooth transitions */
+    .tab-transition {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Custom Range Slider Styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #DCE5E7;
+      height: 8px;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #00AFD7;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(18, 59, 74, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #17657A;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #00AFD7;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(18, 59, 74, 0.25);
+      cursor: pointer;
+    }
+
+    /* Lock and Key SVG Animations */
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 0px rgba(0, 175, 215, 0)); }
+      50% { filter: drop-shadow(0 0 8px rgba(0, 175, 215, 0.5)); }
+    }
+    .active-target {
+      animation: pulseGlow 1.6s infinite;
+    }
+
+    /* Label dropzone highlight */
+    .label-slot {
+      transition: all 0.2s ease;
+    }
+    .label-slot:hover {
+      border-color: #00AFD7;
+      background-color: #F0FAFC;
+    }
+    .label-slot.selected-slot {
+      border-color: #00AFD7;
+      box-shadow: 0 0 0 3px rgba(0, 175, 215, 0.25);
+      background-color: #E6F7FB;
+    }
+
+    /* Spotting tile well styling */
+    .iodine-well {
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.22), 0 1px 2px rgba(255,255,255,0.8);
+      transition: background-color 0.35s ease, transform 0.2s ease;
+    }
+
+    /* Bile droplet float animation */
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-5px); }
+    }
+    .float-anim {
+      animation: gentleFloat 2.8s ease-in-out infinite;
+    }
+
+    /* Catalyst Scissor Pop Animation for Task 5.1
