@@ -1,0 +1,2108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Singapore Biodiversity Project | Edexcel IGCSE Biology</title>
+  <!-- Load Google Fonts: Inter & Fraunces for expedition editorial feel -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Fraunces', 'Georgia', 'serif'],
+          },
+          colors: {
+            forest: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              200: '#bbf7d0',
+              300: '#86efac',
+              400: '#4ade80',
+              500: '#22c55e',
+              600: '#16a34a',
+              700: '#15803d',
+              800: '#14532d',
+              900: '#0f3f22',
+              950: '#072413'
+            },
+            mangrove: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a'
+            },
+            sand: {
+              50: '#fafaf7',
+              100: '#f3f2ea',
+              200: '#e6e4d5',
+              300: '#d4d0b8'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom scrollbar & subtle expedition styling */
+    body {
+      background-color: #fafaf7;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .habitat-hotspot {
+      cursor: pointer;
+      transition: transform 0.18s ease, filter 0.18s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .habitat-hotspot:hover {
+      transform: scale(1.08);
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.3));
+    }
+    .web-node {
+      user-select: none;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    .web-node:hover {
+      transform: translateY(-2px);
+    }
+    .web-node.selected-source {
+      ring: 3px;
+      box-shadow: 0 0 0 3px #f59e0b, 0 8px 16px rgba(0,0,0,0.12);
+      border-color: #f59e0b !important;
+    }
+    .draggable-chip {
+      cursor: grab;
+      user-select: none;
+    }
+    .draggable-chip:active {
+      cursor: grabbing;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-mangrove-200 selection:text-forest-950">
+
+  <!-- TOP NAVIGATION & PROGRESS BAR -->
+  <header class="sticky top-0 z-40 bg-forest-950/95 backdrop-blur-md text-white border-b border-forest-800 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <button onclick="navigateTo(0)" class="flex items-center gap-3 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-mangrove-500 to-forest-600 flex items-center justify-center shadow-inner shrink-0">
+          <!-- Otter / Leaf Expedition Emblem SVG -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </div>
+        <div>
+          <span class="block text-[11px] uppercase tracking-widest text-mangrove-200 font-semibold">Edexcel IGCSE Biology • 4.1, 4.6, 4.7</span>
+          <span class="font-display font-bold text-base sm:text-lg tracking-tight group-hover:text-mangrove-200 transition-colors">The Singapore Biodiversity Project</span>
+        </div>
+      </button>
+
+      <!-- Progress & Quick Tools -->
+      <div class="flex items-center gap-3 sm:gap-4 ml-auto">
+        <div class="hidden md:flex flex-col w-44">
+          <div class="flex justify-between text-xs text-sand-200 mb-1">
+            <span>Expedition Progress</span>
+            <span id="header-progress-text" class="font-bold text-mangrove-200">0%</span>
+          </div>
+          <div class="w-full h-2 bg-forest-800 rounded-full overflow-hidden">
+            <div id="header-progress-bar" class="h-full bg-gradient-to-r from-mangrove-500 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Glossary Drawer Trigger -->
+        <button onclick="toggleGlossary(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-forest-800 hover:bg-forest-700 text-xs sm:text-sm font-semibold text-sand-100 border border-forest-700 transition">
+          <svg class="w-4 h-4 text-mangrove-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span>Glossary</span>
+        </button>
+
+        <!-- Reset Trigger -->
+        <button onclick="openResetModal()" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-forest-900 hover:bg-red-900/70 text-xs font-medium text-sand-200 border border-forest-800 transition" title="Reset expedition progress">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span class="hidden sm:inline">Reset</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mission Navigation Stepper -->
+    <nav aria-label="Lesson Missions" class="bg-forest-900/90 border-t border-forest-800">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2 overflow-x-auto no-scrollbar">
+        <div id="mission-nav-buttons" class="flex items-center gap-1.5 sm:gap-2 min-w-max">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- MAIN EXPEDITION CONTENT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- =================================================================== -->
+    <!-- SECTION 0: EXPEDITION BRIEFING & PRE-MISSION DEFINITIONS (4.1)      -->
+    <!-- =================================================================== -->
+    <section id="section-0" class="mission-section space-y-8">
+      <!-- Hero Banner -->
+      <div class="relative rounded-3xl overflow-hidden bg-gradient-to-br from-forest-950 via-forest-900 to-mangrove-900 text-white shadow-xl border border-forest-800">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 sm:p-10 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-mangrove-500/20 border border-mangrove-500/40 text-mangrove-200 text-xs font-semibold uppercase tracking-wider">
+              <span>Field Investigator Recruitment • Singapore</span>
+            </div>
+            <h1 class="font-display text-3xl sm:text-5xl font-bold leading-tight">
+              THE SINGAPORE BIODIVERSITY PROJECT
+            </h1>
+            <p class="text-lg sm:text-xl text-mangrove-100 font-medium">
+              Become an ecosystem investigator.
+            </p>
+            <p class="text-sm sm:text-base text-sand-100/90 leading-relaxed">
+              Singapore is home to an extraordinary variety of habitats and wildlife. From mangrove forests and tropical rainforests to freshwater reservoirs and coral reefs, thousands of organisms depend on one another to survive.
+            </p>
+            <p class="text-sm sm:text-base text-sand-100/90 leading-relaxed">
+              But how do these organisms interact? What happens when one population changes? And why is protecting an entire ecosystem more complicated than protecting just one species?
+            </p>
+
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button onclick="startExpedition()" class="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm sm:text-base shadow-lg transition transform hover:-translate-y-0.5">
+                <span>Launch Mission 1: Explore Ecosystems</span>
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </button>
+              <button onclick="toggleGlossary(true)" class="inline-flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 text-white font-semibold text-sm border border-white/20 transition">
+                <span>Open Field Glossary</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Hero Visual Illustration Card: Otter & Pangolin Contrast -->
+          <div class="lg:col-span-5">
+            <div class="rounded-2xl bg-forest-950/70 border border-forest-700/80 p-5 space-y-4 backdrop-blur-sm">
+              <div class="flex items-center justify-between">
+                <span class="text-xs uppercase tracking-wider text-amber-300 font-bold">Central Investigation</span>
+                <span class="text-xs text-mangrove-200 font-medium">35–45 Min Expedition</span>
+              </div>
+              <!-- Illustrated SVG Scene of Smooth-Coated Otter in Singapore Waterway -->
+              <svg viewBox="0 0 400 200" class="w-full h-44 rounded-xl bg-gradient-to-b from-teal-900 to-forest-950 border border-forest-800">
+                <!-- Distant Singapore skyline silhouette & lush riverbanks -->
+                <rect x="0" y="0" width="400" height="115" fill="#0d4a3e"/>
+                <circle cx="340" cy="38" r="18" fill="#fbbf24" opacity="0.85"/>
+                <!-- Mangrove / riverbank foliage -->
+                <path d="M0 115 Q60 70 130 110 T270 105 T400 115 Z" fill="#14532d"/>
+                <path d="M0 120 Q90 90 180 118 T400 118 Z" fill="#15803d"/>
+                <!-- Clean River Water -->
+                <rect x="0" y="118" width="400" height="82" fill="#0d9488"/>
+                <path d="M15 140 Q60 135 105 140 T195 140" stroke="#5eead4" stroke-width="2" fill="none" opacity="0.5"/>
+                <path d="M210 168 Q265 162 320 168 T390 168" stroke="#5eead4" stroke-width="2" fill="none" opacity="0.5"/>
+                <!-- Fish underwater -->
+                <g transform="translate(275,152)">
+                  <ellipse cx="16" cy="8" rx="14" ry="6" fill="#fde047"/>
+                  <polygon points="0,8 -8,2 -8,14" fill="#facc15"/>
+                  <circle cx="23" cy="6" r="1.5" fill="#0f172a"/>
+                </g>
+                <g transform="translate(325,172) scale(0.8)">
+                  <ellipse cx="16" cy="8" rx="14" ry="6" fill="#fed7aa"/>
+                  <polygon points="0,8 -8,2 -8,14" fill="#fdba74"/>
+                  <circle cx="23" cy="6" r="1.5" fill="#0f172a"/>
+                </g>
+                <!-- Smooth-coated otter swimming -->
+                <g transform="translate(75,112)">
+                  <!-- Body & tail -->
+                  <path d="M10 35 Q45 18 95 28 Q118 32 135 20 Q115 44 85 42 Q40 45 10 35 Z" fill="#78350f"/>
+                  <!-- Head -->
+                  <ellipse cx="115" cy="18" rx="18" ry="13" fill="#92400e"/>
+                  <!-- Pale throat patch characteristic of smooth-coated otter -->
+                  <ellipse cx="120" cy="23" rx="11" ry="6" fill="#fde68a" opacity="0.85"/>
+                  <circle cx="123" cy="14" r="2.3" fill="#0f172a"/>
+                  <ellipse cx="131" cy="17" rx="3" ry="2" fill="#1e293b"/>
+                  <circle cx="105" cy="9" r="3" fill="#78350f"/>
+                </g>
+              </svg>
+              <div class="space-y-1.5">
+                <h2 class="font-bold text-base text-white">The Return of Singapore's Smooth-Coated Otters</h2>
+                <p class="text-xs sm:text-sm text-sand-200 leading-relaxed">
+                  Smooth-coated otters (<em>Lutrogale perspicillata</em>) were once absent from many of Singapore's polluted rivers. Following major river-cleaning efforts and improved water quality, otters returned. What does their recovery reveal about how populations depend on healthy ecosystems?
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mission Roadmap + Syllabus Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-sand-200 space-y-2">
+          <div class="w-9 h-9 rounded-xl bg-forest-100 text-forest-800 flex items-center justify-center font-bold text-sm">4.1</div>
+          <h3 class="font-bold text-slate-900">Populations, Communities &amp; Ecosystems</h3>
+          <p class="text-sm text-slate-600">Distinguish accurately between a habitat, population, community, and ecosystem across four Singapore environments.</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-sand-200 space-y-2">
+          <div class="w-9 h-9 rounded-xl bg-mangrove-100 text-mangrove-800 flex items-center justify-center font-bold text-sm">4.6</div>
+          <h3 class="font-bold text-slate-900">Trophic Levels &amp; Decomposers</h3>
+          <p class="text-sm text-slate-600">Compare aquatic predators like the smooth-coated otter with rainforest insectivores like the Sunda pangolin (<em>Manis javanica</em>).</p>
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-sand-200 space-y-2">
+          <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-sm">4.7</div>
+          <h3 class="font-bold text-slate-900">Food Chains, Webs &amp; Disruption</h3>
+          <p class="text-sm text-slate-600">Construct Sungei Buloh mangrove and Bukit Timah rainforest food webs, then model real-world ecosystem disruptions.</p>
+        </div>
+      </div>
+
+      <!-- Investigator Mission Checklist -->
+      <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-sand-200">
+        <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-900 mb-4">Your Investigator Mission Roadmap</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+          <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-forest-700 text-white font-bold flex items-center justify-center shrink-0 text-xs">1</span>
+            <div><p class="font-semibold text-slate-900">Explore Singapore's Ecosystems</p><p class="text-xs text-slate-600">Survey mangroves, rainforests, reservoirs &amp; reefs.</p></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-forest-700 text-white font-bold flex items-center justify-center shrink-0 text-xs">2</span>
+            <div><p class="font-semibold text-slate-900">Who Eats Whom?</p><p class="text-xs text-slate-600">Classify producers, consumers &amp; decomposers.</p></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-forest-700 text-white font-bold flex items-center justify-center shrink-0 text-xs">3</span>
+            <div><p class="font-semibold text-slate-900">Build a Singapore Food Web</p><p class="text-xs text-slate-600">Connect energy transfer arrows across species.</p></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-forest-700 text-white font-bold flex items-center justify-center shrink-0 text-xs">4</span>
+            <div><p class="font-semibold text-slate-900">Ecosystem Disruption</p><p class="text-xs text-slate-600">Simulate ecosystem disruptions &amp; recovery.</p></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-forest-700 text-white font-bold flex items-center justify-center shrink-0 text-xs">5</span>
+            <div><p class="font-semibold text-slate-900">Conservation Challenges</p><p class="text-xs text-slate-600">Analyse real Singapore &amp; SE Asia case studies.</p></div>
+          </div>
+          <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-amber-600 text-white font-bold flex items-center justify-center shrink-0 text-xs">6</span>
+            <div><p class="font-semibold text-slate-900">Final Ecology Challenge</p><p class="text-xs text-slate-600">14-question Edexcel IGCSE mastery check.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MISSION 1: EXPLORE SINGAPORE'S ECOSYSTEMS (SYLLABUS 4.1)            -->
+    <!-- =================================================================== -->
+    <section id="section-1" class="mission-section hidden space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sand-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-mangrove-700">Mission 1 • Syllabus 4.1</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Explore Singapore's Ecosystems</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <span id="m1-explored-counter" class="px-3 py-1 rounded-full text-xs font-semibold bg-mangrove-100 text-mangrove-900">Habitats Surveyed: 0 / 2</span>
+          <span id="m1-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-sand-200 text-slate-700">In Progress</span>
+        </div>
+      </div>
+
+      <!-- Core Definitions Reference Cards (4.1) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-sand-200 shadow-xs space-y-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-mangrove-700">Habitat</span>
+          <p class="text-sm text-slate-700">The <strong>place</strong> where an organism lives (e.g. a mangrove mudflat or rainforest canopy).</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-sand-200 shadow-xs space-y-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-forest-700">Population</span>
+          <p class="text-sm text-slate-700">All organisms of <strong>one species</strong> living in a particular area at the same time.</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-sand-200 shadow-xs space-y-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Community</span>
+          <p class="text-sm text-slate-700">All the populations of <strong>different species</strong> living and interacting in a particular area.</p>
+        </div>
+        <div class="bg-white rounded-2xl p-4 border border-sand-200 shadow-xs space-y-1.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-sky-700">Ecosystem</span>
+          <p class="text-sm text-slate-700">A <strong>community</strong> of organisms interacting with each other and their <strong>abiotic</strong> (non-living) environment.</p>
+        </div>
+      </div>
+
+      <!-- Interactive 4-Habitat Field Survey -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-sand-200 space-y-5">
+      <!-- Interactive 2-Habitat Field Survey -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-sand-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-xl font-bold text-slate-900">Interactive Habitat Field Survey</h3>
+            <p class="text-sm text-slate-600">Select each Singapore habitat and click the numbered hotspots to inspect local wildlife photos and abiotic features.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="selectHabitat('mangrove')" id="hab-tab-mangrove" class="hab-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition border">Mangroves (Sungei Buloh)</button>
+            <button onclick="selectHabitat('rainforest')" id="hab-tab-rainforest" class="hab-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition border">Rainforest (Bukit Timah)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Illustrated Scene & Hotspots -->
+          <div class="lg:col-span-7 space-y-3">
+            <div id="habitat-svg-container" class="rounded-2xl overflow-hidden border border-sand-300 shadow-inner bg-slate-900"></div>
+            <div id="habitat-species-pills" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <!-- Field Notes Panel -->
+          <div class="lg:col-span-5 space-y-4">
+            <div class="p-4 rounded-2xl bg-sand-50 border border-sand-200 space-y-1.5">
+              <span id="hab-location-tag" class="text-xs font-bold uppercase tracking-wider text-mangrove-700"></span>
+              <h4 id="hab-title" class="font-display text-xl font-bold text-slate-900"></h4>
+              <p id="hab-summary" class="text-sm text-slate-700 leading-relaxed"></p>
+              <div class="pt-2 border-t border-sand-200 mt-2">
+                <span class="text-xs font-bold uppercase text-slate-500">Key Abiotic Factors</span>
+                <p id="hab-abiotic" class="text-xs text-slate-700 mt-0.5 leading-relaxed"></p>
+              </div>
+            </div>
+
+            <div id="hab-hotspot-detail" class="p-4 rounded-2xl bg-forest-50/70 border border-forest-200"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Classification Activity -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-sand-200 space-y-4">
+        <div>
+          <h3 class="font-display text-xl font-bold text-slate-900">Field Classification Challenge</h3>
+          <p class="text-sm text-slate-600">Classify each Singapore ecological example as a <strong>Habitat</strong>, <strong>Population</strong>, <strong>Community</strong>, or <strong>Ecosystem</strong>.</p>
+        </div>
+        <div id="m1-classify-list" class="space-y-2.5"></div>
+        <div class="flex flex-wrap items-center gap-4 pt-2">
+          <button onclick="checkM1Classification()" class="px-5 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm shadow transition">Check Classification</button>
+          <span id="m1-classify-feedback" class="text-sm font-semibold"></span>
+        </div>
+      </div>
+
+      <!-- Misconception Buster -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-sand-200 space-y-4">
+        <div>
+          <h3 class="font-display text-xl font-bold text-slate-900">Spot the Misconception</h3>
+          <p class="text-sm text-slate-600">Test your understanding of common IGCSE exam traps.</p>
+        </div>
+        <div id="m1-misconceptions" class="space-y-4"></div>
+      </div>
+
+      <div class="flex justify-between items-center pt-2">
+        <button onclick="navigateTo(0)" class="px-4 py-2.5 rounded-xl bg-sand-200 hover:bg-sand-300 text-slate-800 font-semibold text-sm transition">&larr; Briefing</button>
+        <button onclick="navigateTo(2)" class="px-6 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm shadow transition">Next: Mission 2 &rarr;</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MISSION 2: WHO EATS WHOM? (SYLLABUS 4.6)                            -->
+    <!-- =================================================================== -->
+    <section id="section-2" class="mission-section hidden space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sand-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-mangrove-700">Mission 2 • Syllabus 4.6</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Who Eats Whom? Trophic Levels &amp; Decomposers</h2>
+        </div>
+        <span id="m2-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-sand-200 text-slate-700">In Progress</span>
+      </div>
+
+      <!-- Two Contrasting Singaporean Consumers -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sand-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-mangrove-100 text-mangrove-900 text-xs font-bold">Aquatic Predator</span>
+            <span class="text-xs italic text-slate-500">Lutrogale perspicillata</span>
+          </div>
+          <h3 class="font-display text-xl font-bold text-slate-900">Smooth-Coated Otter</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            A native Singapore mammal living in rivers, reservoirs and coastal mangroves. It feeds mainly on fish and other aquatic prey, acting as a high-level predator in aquatic food webs.
+          </p>
+        </div>
+        <div class="bg-white rounded-3xl p-5 sm:p-6 border border-sand-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">Terrestrial Insectivore</span>
+            <span class="text-xs italic text-slate-500">Manis javanica</span>
+          </div>
+          <h3 class="font-display text-xl font-bold text-slate-900">Sunda Pangolin</h3>
+          <p class="text-sm text-slate-700 leading-relaxed">
+            A Critically Endangered native Singapore mammal living in tropical rainforests such as Bukit Timah. It uses its long, sticky tongue to feed mainly on ants and termites.
+          </p>
+        </div>
+      </div>
+
+      <!-- Interactive Trophic Level Sorter -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-sand-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-display text-xl font-bold text-slate-900">Sort Organisms by Trophic Level</h3>
+            <p class="text-sm text-slate-600">Drag and drop (or click an organism, then click a box) to place each species in the correct trophic level.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="switchTrophicModel('aquatic')" id="tm-btn-aquatic" class="px-3.5 py-2 rounded-xl text-xs font-bold border">Aquatic Model (Otter)</button>
+            <button onclick="switchTrophicModel('rainforest')" id="tm-btn-rainforest" class="px-3.5 py-2 rounded-xl text-xs font-bold border">Rainforest Model (Pangolin)</button>
+          </div>
+        </div>
+
+        <p id="tm-disclaimer" class="text-xs font-medium text-mangrove-900 bg-mangrove-50 border border-mangrove-200 rounded-xl px-3.5 py-2"></p>
+
+        <!-- Organism Pool -->
+        <div class="p-4 rounded-2xl bg-sand-50 border border-sand-200">
+          <span class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">Organisms to Place</span>
+          <div id="tm-pool" class="flex flex-wrap gap-2.5"></div>
+        </div>
+
+        <!-- Trophic Drop Zones -->
+        <div id="tm-zones" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button onclick="checkTrophicSort()" class="px-5 py-2.5 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm shadow transition">Check Trophic Levels</button>
+          <button onclick="resetCurrentTrophicModel()" class="px-4 py-2.5 rounded-xl bg-sand-200 hover:bg-sand-300 text-slate-800 font-semibold text-sm transition">Clear</button>
+          <span id="tm-feedback" class="text-sm font-semibold"></span>
+        </div>
+      </div>
+
+      <!-- Context-Dependent Trophic Level Check -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-sand-200 space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Important Ecological Principle</span>
+          <h3 class="font-display text-xl font-bold text-slate-900">Trophic Levels Depend on Diet</h3>
+          <p class="text-sm text-slate-600 mt-1">An organism does not always occupy the same trophic level in every food chain. Compare these two simplified chains:</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm font-semibold">
+          <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200"><strong>Chain 1:</strong> Aquatic algae &rarr; Herbivorous fish &rarr; Smooth-coated otter</div>
+          <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200"><strong>Chain 2:</strong> Aquatic algae &rarr; Small fish &rarr; Predatory fish &rarr; Smooth-coated otter</div>
+        </div>
+        <div id="m2-context-quiz" class="space-y-3"></div>
+      </div>
+
+      <!-- Separate Decomposer Activity -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-purple-200 space-y-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-purple-700">Nutrient Recycling • All Trophic Levels</span>
+          <h3 class="font-display text-xl font-bold text-slate-900">The Role of Decomposers (Bacteria &amp; Fungi)</h3>
+          <p class="text-sm text-slate-600 mt-1">Decomposers are <strong>not</strong> simply the final link at the end of a food chain—they break down dead organic matter and waste from <em>every</em> trophic level, releasing mineral ions back for producers.</p>
+        </div>
+        <!-- Simple Decomposer Recycling Diagram -->
+        <div class="rounded-2xl bg-purple-50/60 border border-purple-200 p-4 overflow-x-auto">
+          <svg viewBox="0 0 640 150" class="w-full max-w-2xl mx-auto h-auto">
+            <defs>
+              <marker id="decomp-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#7e22ce"/>
+              </marker>
+              <marker id="green-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <path d="M0,0 L8,4 L0,8 Z" fill="#15803d"/>
+              </marker>
+            </defs>
+            <rect x="20" y="18" width="120" height="36" rx="10" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+            <text x="80" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#14532d">Producers</text>
+
+            <rect x="180" y="18" width="130" height="36" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+            <text x="245" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#78350f">Primary Consumers</text>
+
+            <rect x="350" y="18" width="135" height="36" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+            <text x="417" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#7c2d12">Secondary Consumers</text>
+
+            <rect x="515" y="18" width="110" height="36" rx="10" fill="#ffe4e6" stroke="#e11d48" stroke-width="2"/>
+            <text x="570" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#881337">Top Predators</text>
+
+            <!-- Decomposers Box -->
+            <rect x="210" y="100" width="220" height="38" rx="12" fill="#f3e8ff" stroke="#7e22ce" stroke-width="2"/>
+            <text x="320" y="123" text-anchor="middle" font-size="12" font-weight="800" fill="#581c87">Decomposers (Bacteria &amp; Fungi)</text>
+
+            <!-- Dashed arrows from ALL trophic levels to Decomposers -->
+            <path d="M95 54 L235 98" stroke="#7e22ce" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#decomp-arrow)"/>
+            <path d="M245 54 L285 98" stroke="#7e22ce" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#decomp-arrow)"/>
+            <path d="M417 54 L360 98" stroke="#7e22ce" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#decomp-arrow)"/>
+            <path d="M565 54 L415 98" stroke="#7e22ce" stroke-width="2" stroke-dasharray="5,4" marker-end="url(#decomp-arrow)"/>
+
+            <!-- Mineral ions recycled back to producers -->
+            <path d="M210 119 Q70 119 70 58" fill="none" stroke="#15803d" stroke-width="2.5" marker-end="url(#green-arrow)"/>
+            <text x="128" y="136" text-anchor="middle" font-size="10" font-weight="700" fill="#15803d">Mineral ions recycled</text>
+          </svg>
+        </div>
+        <div id="m2-decomposer-quiz" class="space-y-3"></div>
+      </div>
+
+      <div class="flex justify-between items-center pt-2">
+        <button onclick="navigateTo(1)" class="px-4 py-2.5 rounded-xl bg-sand-200 hover:bg-sand-300 text-slate-800 font-semibold text-sm transition">&larr; Mission 1</button>
+        <button onclick="navigateTo(3)" class="px-6 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm shadow transition">Next: Mission 3 &rarr;</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MISSION 3: BUILD A SINGAPORE FOOD WEB (SYLLABUS 4.7)                -->
+    <!-- =================================================================== -->
+    <section id="section-3" class="mission-section hidden space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sand-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-mangrove-700">Mission 3 • Syllabus 4.7</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Build a Singapore Food Web</h2>
+        </div>
+        <span id="m3-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-sand-200 text-slate-700">In Progress</span>
+      </div>
+
+      <!-- Food Chain vs Food Web Rule Banner -->
+      <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="space-y-1">
+          <p class="text-sm font-bold text-amber-950">Arrow Direction Rule (Energy Transfer)</p>
+          <p class="text-xs sm:text-sm text-amber-900">
+            Click the organism <strong>being eaten</strong> first, then click the organism <strong>doing the eating</strong>. Arrows show energy flow (e.g. <strong>Fish &rarr; Smooth-coated otter</strong>).
+          </p>
+        </div>
+        <span id="fw-progress-pill" class="px-3.5 py-1.5 rounded-full bg-white border border-amber-300 text-xs font-bold text-amber-900">0 / 9 connections</span>
+      </div>
+
+      <!-- Interactive Food Web Canvas Card -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-sand-200 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="switchFoodWeb('mangrove')" id="fw-tab-mangrove" class="px-4 py-2 rounded-xl text-xs font-bold border">Sungei Buloh Mangrove Web</button>
+            <button onclick="switchFoodWeb('rainforest')" id="fw-tab-rainforest" class="px-4 py-2 rounded-xl text-xs font-bold border">Bukit Timah Rainforest Web</button>
+          </div>
+          <p id="fw-model-note" class="text-xs text-slate-600 font-medium"></p>
+        </div>
+
+        <!-- Responsive Food Web Interactive Stage -->
+        <div class="relative w-full overflow-x-auto rounded-2xl border border-sand-200 bg-sand-50">
+          <div class="relative min-w-[640px] aspect-[800/450]">
+            <svg viewBox="0 0 800 450" class="absolute inset-0 w-full h-full pointer-events-none">
+              <defs>
+                <marker id="fw-arrow-head" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto">
+                  <path d="M0,1 L9,5 L0,9 Z" fill="#0f766e"/>
+                </marker>
+              </defs>
+              <g id="fw-arrows-group"></g>
+            </svg>
+            <div id="fw-nodes-layer" class="absolute inset-0"></div>
+          </div>
+        </div>
+
+        <!-- Feedback & Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p id="fw-feedback" class="text-sm font-medium text-slate-700 flex-1 min-w-[220px]">Click an organism being eaten to start drawing an energy-transfer arrow.</p>
+          <div class="flex gap-2">
+            <button onclick="giveFoodWebHint()" class="px-4 py-2 rounded-xl bg-mangrove-100 hover:bg-mangrove-200 text-mangrove-900 font-bold text-xs transition">Show Hint</button>
+            <button onclick="resetCurrentFoodWeb()" class="px-4 py-2 rounded-xl bg-sand-200 hover:bg-sand-300 text-slate-800 font-semibold text-xs transition">Reset Web</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Food Web Analysis Questions -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-sand-200 space-y-4">
+        <h3 class="font-display text-xl font-bold text-slate-900">Food Web Analysis</h3>
+        <div id="m3-analysis-questions" class="space-y-4"></div>
+      </div>
+
+      <div class="flex justify-between items-center pt-2">
+        <button onclick="navigateTo(2)" class="px-4 py-2.5 rounded-xl bg-sand-200 hover:bg-sand-300 text-slate-800 font-semibold text-sm transition">&larr; Mission 2</button>
+        <button onclick="navigateTo(4)" class="px-6 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm shadow transition">Next: Mission 4 &rarr;</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MISSION 4: ECOSYSTEM DISRUPTION (SYLLABUS 4.6 & 4.7)                -->
+    <!-- =================================================================== -->
+    <section id="section-4" class="mission-section hidden space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sand-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-mangrove-700">Mission 4 • Central Investigation (4.6 &amp; 4.7)</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Ecosystem Disruption: What Happens When an Ecosystem Changes?</h2>
+        </div>
+        <span id="m4-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-sand-200 text-slate-700">In Progress</span>
+      </div>
+
+      <!-- Real Story Context Banner -->
+      <div class="rounded-3xl bg-gradient-to-r from-forest-900 to-mangrove-900 text-white p-6 sm:p-7 shadow-md space-y-3">
+        <span class="text-xs uppercase font-bold tracking-wider text-amber-300">Singapore's Waterways Recovery</span>
+        <h3 class="font-display text-xl sm:text-2xl font-bold">From Polluted Rivers to Returning Otters</h3>
+        <p class="text-sm text-sand-100 leading-relaxed">
+          By the 1970s, severe pollution and habitat degradation had driven smooth-coated otters (<em>Lutrogale perspicillata</em>) away from many of Singapore's waterways. Starting in 1977, Singapore launched a decade-long river clean-up followed by ongoing waterway naturalisation (such as PUB's ABC Waters Programme). As water quality improved, aquatic plants, invertebrates and fish recovered—and in the late 1990s and 2000s, smooth-coated otters returned and began breeding across Singapore.
+        </p>
+        <p class="text-xs text-mangrove-200">
+          Use the ecological simulator below to predict and model how environmental changes ripple through interconnected populations.
+        </p>
+      </div>
+
+      <!-- Scenario Selector Tabs -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+        <button onclick="selectScenario('A')" id="scen-tab-A" class="scen-tab p-3.5 rounded-2xl text-left border transition">
+          <span class="block text-[11px] font-bold uppercase text-mangrove-700">Scenario A</span>
+          <span class="font-bold text-sm text-slate-900">Pollution Reduces Fish</span>
+        </button>
+        <button onclick="selectScenario('B')" id="scen-tab-B" class="scen-tab p-3.5 rounded-2xl text-left border transition">
+          <span class="block text-[11px] font-bold uppercase text-mangrove-700">Scenario B</span>
+          <span class="font-bold text-sm text-slate-900">Mangrove Destruction</span>
+        </button>
+        <button onclick="selectScenario('C')" id="scen-tab-C" class="scen-tab p-3.5 rounded-2xl text-left border transition">
+          <span class="block text-[11px] font-bold uppercase text-mangrove-700">Scenario C</span>
+          <span class="font-bold text-sm text-slate-900">River Restoration</span>
+        </button>
+        <button onclick="selectScenario('D')" id="scen-tab-D" class="scen-tab p-3.5 rounded-2xl text-left border transition">
+          <span class="block text-[11px] font-bold uppercase text-amber-700">Scenario D</span>
+          <span class="font-bold text-sm text-slate-900">Otter Conservation Boom</span>
+        </button>
+      </div>
+
+      <!-- Active Simulation Panel -->
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-sand-200 space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Prediction Form -->
+          <div class="lg:col-span-6 space-y-4">
+            <div>
+              <span id="scen-habitat-tag" class="text-xs font-bold uppercase tracking-wider text-mangrove-700"></span>
+              <h3 id="scen-title" class="font-display text-xl font-bold text-slate-900 mt-0.5"></h3>
+              <p id="scen-desc" class="text-sm text-slate-600 mt-1.5"></p>
+            </div>
+            <div id="scen-predictions" class="space-y-3"></div>
+            <button onclick="runScenarioSimulation()" id="scen-run-btn" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow transition">
+              Run Ecological Simulation &amp; Reveal Model
+            </button>
+          </div>
+
+          <!-- Right: Visual Population Model & Explanation -->
+          <div class="lg:col-span-6 bg-sand-50 rounded-2xl p-5 border border-sand-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <h4 class="font-bold text-slate-900 text-sm">Population Response Model (Simplified)</h4>
+              <span id="scen-sim-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-sand-200 text-slate-700 font-semibold">Awaiting Prediction</span>
+            </div>
+            <div id="scen-bars" class="space-y-3"></div>
+            <div id="scen-explanation" class="hidden bg-white rounded-xl p-4 border border-forest-200 text-sm text-slate-700 space-y-2"></div>
+            <p class="text-[11px] text-slate-500 italic">
+              Note: This is a simplified classroom ecological model. Real ecosystem responses can be more complex due to alternative food sources, migration and abiotic variations.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center pt-2">
+        <button onclick="navigateTo(3)" class="px-4 py-2.5 rounded-xl bg-sand-200 hover:bg-sand-300 text-slate-800 font-semibold text-sm transition">&larr; Mission 3</button>
+        <button onclick="navigateTo(5)" class="px-6 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm shadow transition">Next: Mission 5 &rarr;</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MISSION 5: REAL-WORLD CONSERVATION CHALLENGES                       -->
+    <!-- =================================================================== -->
+    <section id="section-5" class="mission-section hidden space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sand-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-mangrove-700">Mission 5 • Real-World Ecology</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Real-World Conservation Challenges</h2>
+        </div>
+        <span id="m5-status-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-sand-200 text-slate-700">In Progress</span>
+      </div>
+
+      <!-- Case Study 1: Return of Singapore's Otters -->
+      <article class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-sand-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-mangrove-100 text-mangrove-900 text-xs font-bold">Case Study 1 • Central Narrative</span>
+          <a href="https://www.nparks.gov.sg/nparksbuzz/issue-47-vol-4-2020/conservation/otters-in-singapore" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-mangrove-700 hover:underline">Source: NParks Singapore &nearr;</a>
+        </div>
+        <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-900">The Return of Singapore's Smooth-Coated Otters</h3>
+        <p class="text-sm text-slate-700 leading-relaxed">
+          <strong>Documented evidence:</strong> Following Singapore's river clean-up initiatives (1977–1987) and ongoing habitat enhancement along waterways and reservoirs, water quality improved substantially. Native aquatic life and fish populations recovered, enabling smooth-coated otters (<em>Lutrogale perspicillata</em>) to recolonise Sungei Buloh in the late 1990s and later urban waterways such as Marina Bay and Bishan-Ang Mo Kio Park.
+        </p>
+        <div id="cs1-questions" class="space-y-4"></div>
+      </article>
+
+      <!-- Case Study 2: Mangrove Destruction in Southeast Asia -->
+      <article class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-sand-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-forest-100 text-forest-900 text-xs font-bold">Case Study 2 • Regional Evidence</span>
+          <a href="https://www.pnas.org/doi/10.1073/pnas.1510272113" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-mangrove-700 hover:underline">Source: Richards &amp; Friess (2016), PNAS / NUS &nearr;</a>
+        </div>
+        <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Mangrove Destruction in Southeast Asia</h3>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <div class="lg:col-span-6 space-y-2.5 text-sm text-slate-700 leading-relaxed">
+            <p>
+              <strong>Documented research (Richards &amp; Friess, 2016, <em>PNAS</em>):</strong> Researchers at the National University of Singapore analysed satellite data of Southeast Asian mangroves from 2000 to 2012. They found that Southeast Asia lost mangroves at an average rate of roughly <strong>0.18% per year</strong> during that period, driven primarily by conversion to <strong>aquaculture ponds (~30%)</strong>, <strong>rice agriculture (~22%)</strong>, and <strong>oil palm plantations (~16%)</strong>, alongside urban/coastal development.
+            </p>
+            <p class="text-xs text-slate-500">
+              In Singapore, conserving remaining mangroves at Sungei Buloh Wetland Reserve, Pulau Ubin and Pasir Ris protects vital coastal producers and nursery habitats.
+            </p>
+          </div>
+          <div class="lg:col-span-6 bg-sand-50 rounded-2xl p-4 border border-sand-200 space-y-2.5">
+            <p class="text-xs font-bold text-slate-800">Primary Drivers of SE Asian Mangrove Deforestation (2000–2012, Richards &amp; Friess 2016)</p>
+            <div class="space-y-2 text-xs">
+              <div><div class="flex justify-between mb-0.5"><span>Aquaculture ponds</span><strong>~30%</strong></div><div class="h-2.5 bg-sand-200 rounded-full"><div class="h-full bg-mangrove-600 rounded-full" style="width:60%"></div></div></div>
+              <div><div class="flex justify-between mb-0.5"><span>Rice agriculture</span><strong>~22%</strong></div><div class="h-2.5 bg-sand-200 rounded-full"><div class="h-full bg-forest-600 rounded-full" style="width:44%"></div></div></div>
+              <div><div class="flex justify-between mb-0.5"><span>Oil palm plantations</span><strong>~16%</strong></div><div class="h-2.5 bg-sand-200 rounded-full"><div class="h-full bg-amber-500 rounded-full" style="width:32%"></div></div></div>
+              <div><div class="flex justify-between mb-0.5"><span>Other / urban / coastal erosion</span><strong>~32%</strong></div><div class="h-2.5 bg-sand-200 rounded-full"><div class="h-full bg-slate-500 rounded-full" style="width:64%"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div id="cs2-questions" class="space-y-4"></div>
+      </article>
+
+      <!-- Case Study 3: Conserving Singapore's Sunda Pangolin -->
+      <article class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-sand-200 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">Case Study 3 • Critically Endangered Native Species</span>
+          <a href="https://www.nparks.gov.sg/florafaunaweb/fauna/5/8/585" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-mangrove-700 hover:underline">Source: NParks Flora &amp; Fauna Web &nearr;</a>
+        </div>
+        <h3 class="font-display text-xl sm:text-2xl font-bold text-slate-900">Conserving Singapore's Sunda Pangolin (<em>Manis javanica</em>)</h3>
+        <p class="text-sm text-slate-700 leading-relaxed">
+          <strong>Documented evidence:</strong> The Sunda pangolin is listed as <strong>Critically Endangered</strong> on the IUCN Red List. In Singapore, it survives in forested reserves such as Bukit Timah and Central Catchment Nature Reserves, where it acts as a specialised nocturnal consumer of ants and termites. Locally, major threats include <strong>habitat fragmentation and roadkill</strong> when individuals disperse across roads between forest patches. Across Southeast Asia, Sunda pangolins face severe additional pressure from <strong>poaching and illegal wildlife trade</strong> for their scales and meat. Conservation efforts in Singapore include wildlife bridges/culverts (such as the Eco-Link@BKE), public awareness, and the Singapore Pangolin Working Group.
+        </p>
+        <div id="cs3-questions" class="space-y-4"></div>
+      </article>
+
+      <div class="flex justify-between items-center pt-2">
+        <button onclick="navigateTo(4)" class="px-4 py-2.5 rounded-xl bg-sand-200 hover:bg-sand-300 text-slate-800 font-semibold text-sm transition">&larr; Mission 4</button>
+        <button onclick="navigateTo(6)" class="px-6 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow transition">Launch Final Ecology Challenge &rarr;</button>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- MISSION 6: FINAL ECOLOGY CHALLENGE (ASSESSMENT 4.1, 4.6, 4.7)       -->
+    <!-- =================================================================== -->
+    <section id="section-6" class="mission-section hidden space-y-8">
+      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-sand-200 pb-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Mission 6 • Final Assessment (4.1, 4.6 &amp; 4.7)</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Final Ecology Challenge</h2>
+        </div>
+        <span id="m6-counter-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-forest-100 text-forest-800">0 / 14 Answered</span>
+      </div>
+
+      <div id="quiz-container" class="space-y-5"></div>
+
+      <!-- Final Results Dashboard -->
+      <div id="quiz-results-panel" class="hidden rounded-3xl bg-gradient-to-br from-forest-950 via-forest-900 to-mangrove-900 text-white p-6 sm:p-8 shadow-xl space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-amber-300 font-bold">Expedition Complete</span>
+            <h3 class="font-display text-2xl sm:text-3xl font-bold mt-1">Congratulations, Ecosystem Investigator!</h3>
+            <p class="text-sm text-sand-200 mt-1">You have completed The Singapore Biodiversity Project assessment.</p>
+          </div>
+          <div class="text-center bg-white/10 rounded-2xl px-6 py-4 border border-white/20">
+            <div id="final-score-big" class="text-3xl sm:text-4xl font-extrabold text-amber-300">0 / 14</div>
+            <div id="final-percent-big" class="text-sm font-semibold text-mangrove-200">0%</div>
+          </div>
+        </div>
+
+        <!-- Syllabus Breakdown -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="syllabus-breakdown"></div>
+
+        <!-- Tailored Revision Advice -->
+        <div id="revision-advice" class="bg-white/10 rounded-2xl p-4 border border-white/15 text-sm text-sand-100"></div>
+
+        <div class="flex flex-wrap gap-3">
+          <button onclick="retryFinalAssessment()" class="px-5 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm shadow transition">Retry Final Challenge</button>
+          <button onclick="navigateTo(0)" class="px-5 py-3 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm transition">Return to Expedition Briefing</button>
+        </div>
+      </div>
+
+      <div class="flex justify-between items-center pt-2">
+        <button onclick="navigateTo(5)" class="px-4 py-2.5 rounded-xl bg-sand-200 hover:bg-sand-300 text-slate-800 font-semibold text-sm transition">&larr; Mission 5</button>
+        <button onclick="finishAssessment()" id="btn-view-results" class="px-6 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white font-bold text-sm shadow transition">View Final Results &amp; Breakdown</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-forest-950 text-sand-200 text-xs py-6 border-t border-forest-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+      <p><strong>The Singapore Biodiversity Project</strong> — Edexcel IGCSE Biology (Syllabus 4.1, 4.6, 4.7)</p>
+      <p class="text-sand-300/80">References: NParks Flora &amp; Fauna Web • PUB Singapore • Richards &amp; Friess (2016) PNAS • IUCN Red List</p>
+    </div>
+  </footer>
+
+  <!-- PERSISTENT GLOSSARY SLIDE-OVER DRAWER -->
+  <div id="glossary-drawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleGlossary(false)" class="absolute inset-0 bg-slate-950/50 backdrop-blur-xs"></div>
+    <aside class="absolute right-0 top-0 h-full w-full max-w-md bg-white shadow-2xl flex flex-col">
+      <div class="p-5 bg-forest-950 text-white flex items-center justify-between">
+        <div>
+          <h2 class="font-display text-xl font-bold">Ecology Field Glossary</h2>
+          <p class="text-xs text-mangrove-200">Edexcel IGCSE Biology Key Vocabulary</p>
+        </div>
+        <button onclick="toggleGlossary(false)" class="p-2 rounded-lg hover:bg-forest-800 transition" aria-label="Close glossary">&times;</button>
+      </div>
+      <div class="p-4 border-b border-sand-200">
+        <input id="glossary-search" type="text" oninput="renderGlossary(this.value)" placeholder="Search terms (e.g. trophic, producer, abiotic)..." class="w-full px-3.5 py-2 rounded-xl border border-sand-300 text-sm focus:outline-none focus:ring-2 focus:ring-mangrove-500">
+      </div>
+      <div id="glossary-list" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+    </aside>
+  </div>
+
+  <!-- RESET CONFIRMATION MODAL (No browser confirm()) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden flex items-center justify-center p-4">
+    <div onclick="closeResetModal()" class="absolute inset-0 bg-slate-950/60"></div>
+    <div class="relative bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <h3 class="font-display text-xl font-bold text-slate-900">Reset Expedition Progress?</h3>
+      <p class="text-sm text-slate-600">This will clear all saved answers, food webs, simulations and assessment scores stored in this browser.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl bg-sand-200 hover:bg-sand-300 text-slate-800 font-semibold text-sm">Cancel</button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- APPLICATION LOGIC & INTERACTIVE DATA                                -->
+  <!-- =================================================================== -->
+  <script>
+    /* -------------------------------------------------------------------
+       1. STATE MANAGEMENT & LOCAL STORAGE
+    ------------------------------------------------------------------- */
+    const STORAGE_KEY = 'sg_biodiversity_igcse_v1';
+    const MISSIONS = [
+      { id: 0, short: 'Briefing', title: 'Expedition Briefing' },
+      { id: 1, short: 'M1: Ecosystems', title: 'Explore Ecosystems' },
+      { id: 2, short: 'M2: Trophic Levels', title: 'Who Eats Whom?' },
+      { id: 3, short: 'M3: Food Webs', title: 'Build Food Webs' },
+      { id: 4, short: 'M4: Disruption', title: 'Ecosystem Disruption' },
+      { id: 5, short: 'M5: Conservation', title: 'Case Studies' },
+      { id: 6, short: 'M6: Challenge', title: 'Final Challenge' }
+    ];
+
+    const defaultState = {
+      currentMission: 0,
+      surveyedHabitats: [],
+      m1ClassifyDone: false,
+      m1MisconceptionsDone: {},
+      m2ModelsCompleted: [],
+      m2ContextDone: false,
+      m2DecomposerDone: false,
+      fwCompleted: { mangrove: [], rainforest: [] },
+      m3AnalysisDone: {},
+      scenariosRun: [],
+      m5Answers: {},
+      quizAnswers: {},
+      quizFinished: false
+    };
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return { ...defaultState, ...JSON.parse(saved) };
+      } catch (e) { /* fallback to default */ }
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* ignore storage quota issues */ }
+      updateProgressUI();
+    }
+
+    /* -------------------------------------------------------------------
+       2. GLOSSARY DATA & DRAWER
+    ------------------------------------------------------------------- */
+    const GLOSSARY = [
+      { term: 'Habitat', def: 'The place where an organism lives (e.g. a mangrove mudflat or rainforest canopy).' },
+      { term: 'Population', def: 'All the organisms of one species living in a particular area at the same time.' },
+      { term: 'Community', def: 'All the populations of different species living and interacting in a particular area.' },
+      { term: 'Ecosystem', def: 'A community of organisms interacting with each other and with their abiotic (non-living) environment.' },
+      { term: 'Abiotic factors', def: 'Non-living physical and chemical components of an ecosystem, such as water quality, sunlight, salinity, temperature and soil.' },
+      { term: 'Biotic factors', def: 'Living components of an ecosystem, including predators, prey, competitors, parasites and producers.' },
+      { term: 'Trophic level', def: 'The feeding position of an organism in a food chain or food web.' },
+      { term: 'Producer', def: 'An organism (such as a plant or alga) that makes its own organic substances, usually by photosynthesis.' },
+      { term: 'Primary consumer', def: 'An organism (herbivore or detritivore) that feeds on producers.' },
+      { term: 'Secondary consumer', def: 'An organism that feeds on primary consumers.' },
+      { term: 'Tertiary consumer', def: 'An organism that feeds on secondary consumers.' },
+      { term: 'Decomposer', def: 'An organism (bacteria or fungi) that breaks down dead organic material and waste from all trophic levels, recycling mineral ions.' },
+      { term: 'Food chain', def: 'A single sequence showing the transfer of energy from one organism to the next, starting with a producer.' },
+      { term: 'Food web', def: 'A network of interconnected food chains showing how feeding relationships overlap in an ecosystem.' },
+      { term: 'Biodiversity', def: 'The variety of different species living within a habitat or ecosystem.' }
+    ];
+
+    function toggleGlossary(open) {
+      const el = document.getElementById('glossary-drawer');
+      el.classList.toggle('hidden', !open);
+      if (open) renderGlossary(document.getElementById('glossary-search').value || '');
+    }
+
+    function renderGlossary(filter = '') {
+      const list = document.getElementById('glossary-list');
+      const q = filter.trim().toLowerCase();
+      const items = GLOSSARY.filter(g => g.term.toLowerCase().includes(q) || g.def.toLowerCase().includes(q));
+      list.innerHTML = items.length ? items.map(g => `
+        <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200">
+          <h4 class="font-bold text-forest-900 text-sm">${g.term}</h4>
+          <p class="text-xs text-slate-700 mt-1 leading-relaxed">${g.def}</p>
+        </div>
+      `).join('') : '<p class="text-sm text-slate-500 italic">No matching glossary terms found.</p>';
+    }
+
+    /* -------------------------------------------------------------------
+       3. NAVIGATION & PROGRESS CALCULATION
+    ------------------------------------------------------------------- */
+    function renderMissionNav() {
+      const container = document.getElementById('mission-nav-buttons');
+      container.innerHTML = MISSIONS.map(m => {
+        const active = state.currentMission === m.id;
+        const done = isMissionComplete(m.id);
+        return `
+          <button onclick="navigateTo(${m.id})"
+            class="px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition border ${
+              active
+                ? 'bg-amber-500 text-slate-950 border-amber-400 shadow'
+                : 'bg-forest-800/80 text-sand-100 border-forest-700 hover:bg-forest-700'
+            }">
+            <span>${m.short}</span>
+            ${done ? '<span class="text-emerald-300 font-bold">&#10003;</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function isMissionComplete(id) {
+      if (id === 0) return state.currentMission > 0;
+      if (id === 1) return state.surveyedHabitats.filter(h => h === 'mangrove' || h === 'rainforest').length >= 2 && state.m1ClassifyDone;
+      if (id === 2) return state.m2ModelsCompleted.length >= 1 && state.m2DecomposerDone;
+      if (id === 3) return state.fwCompleted.mangrove.length >= 5 || state.fwCompleted.rainforest.length >= 4;
+      if (id === 4) return state.scenariosRun.length >= 2;
+      if (id === 5) return Object.keys(state.m5Answers).length >= 3;
+      if (id === 6) return state.quizFinished;
+      return false;
+    }
+
+    function updateProgressUI() {
+      let points = 0;
+      const total = 10;
+      const surveyedValid = state.surveyedHabitats.filter(h => h === 'mangrove' || h === 'rainforest');
+      if (surveyedValid.length >= 2) points++;
+      if (state.m1ClassifyDone) points++;
+      if (Object.keys(state.m1MisconceptionsDone).length >= 2) points++;
+      if (state.m2ModelsCompleted.length >= 1) points++;
+      if (state.m2DecomposerDone) points++;
+      if (state.fwCompleted.mangrove.length >= 5) points++;
+      if (state.fwCompleted.rainforest.length >= 4) points++;
+      if (state.scenariosRun.length >= 3) points++;
+      if (Object.keys(state.m5Answers).length >= 3) points++;
+      if (state.quizFinished) points++;
+
+      const pct = Math.round((points / total) * 100);
+      const progressText = document.getElementById('header-progress-text');
+      const progressBar = document.getElementById('header-progress-bar');
+      const exploredCounter = document.getElementById('m1-explored-counter');
+      if (progressText) progressText.textContent = `${pct}%`;
+      if (progressBar) progressBar.style.width = `${pct}%`;
+      if (exploredCounter) exploredCounter.textContent = `Habitats Surveyed: ${surveyedValid.length} / 2`;
+
+      const setBadge = (id, done) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = done ? 'Completed ✓' : 'In Progress';
+        el.className = done
+          ? 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800'
+          : 'px-3 py-1 rounded-full text-xs font-semibold bg-sand-200 text-slate-700';
+      };
+      setBadge('m1-status-badge', isMissionComplete(1));
+      setBadge('m2-status-badge', isMissionComplete(2));
+      setBadge('m3-status-badge', isMissionComplete(3));
+      setBadge('m4-status-badge', isMissionComplete(4));
+      setBadge('m5-status-badge', isMissionComplete(5));
+      renderMissionNav();
+    }
+
+    function navigateTo(missionId) {
+      state.currentMission = missionId;
+      document.querySelectorAll('.mission-section').forEach(sec => {
+        sec.classList.toggle('hidden', sec.id !== `section-${missionId}`);
+      });
+      saveState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function startExpedition() { navigateTo(1); }
+    function openResetModal() { document.getElementById('reset-modal').classList.remove('hidden'); }
+    function closeResetModal() { document.getElementById('reset-modal').classList.add('hidden'); }
+    function confirmResetProgress() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(defaultState));
+      closeResetModal();
+      initAllMissions();
+      navigateTo(0);
+    }
+
+    /* -------------------------------------------------------------------
+       4. MISSION 1: HABITAT FIELD SURVEY & CLASSIFICATION (4.1)
+    ------------------------------------------------------------------- */
+    const HABITATS = {
+      mangrove: {
+        location: 'Sungei Buloh Wetland Reserve',
+        title: 'Mangrove Ecosystem',
+        summary: 'Intertidal coastal wetlands where salt-tolerant mangrove trees trap mud and shelter rich aquatic and terrestrial life.',
+        abiotic: 'Brackish water (changing salinity), daily tides, oxygen-poor mud, tropical sunlight and warm temperatures.',
+        bg: '#0d4a3e',
+        hotspots: [
+          {
+            id: 1, x: 75, y: 72, name: 'Mangrove trees', role: 'Producer',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Sungei_Buloh.jpg?width=600',
+            credit: 'Sungei Buloh Wetland Reserve • Wikimedia Commons (CC BY-SA 2.0)',
+            info: 'Salt-tolerant trees (e.g. Rhizophora) with prop roots that stabilise mud and photosynthesise, forming the base of the mangrove ecosystem.'
+          },
+          {
+            id: 2, x: 155, y: 175, name: 'Algae', role: 'Producer',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Spirogyra-bgiu.jpg?width=600',
+            credit: 'Green algae • Wikimedia Commons (CC BY-SA 3.0)',
+            info: 'Microscopic algae on mud and roots photosynthesise rapidly, feeding small fish and grazing mudskippers.'
+          },
+          {
+            id: 3, x: 110, y: 155, name: 'Fiddler crabs', role: 'Primary Consumer',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Fiddler_Crab_(Uca_chlorophthalmus)_-_GRB.JPG?width=600',
+            credit: 'Fiddler crab • Wikimedia Commons (CC BY-SA 3.0)',
+            info: 'Burrow in mudflats and feed on organic detritus and algae. Males wave one enlarged claw to signal.'
+          },
+          {
+            id: 4, x: 205, y: 150, name: 'Mudskippers', role: 'Consumer',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Periophthalmus_novemradiatus_(_mudskipper_).jpg?width=600',
+            credit: 'Mudskipper (Periophthalmus) • Wikimedia Commons (CC BY-SA 4.0)',
+            info: 'Amphibious fish able to walk on mudflats at low tide; different species graze on algae or hunt small crabs.'
+          },
+          {
+            id: 5, x: 270, y: 175, name: 'Fish', role: 'Consumer',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Toxotes_jaculatrix.jpg?width=600',
+            credit: 'Banded archerfish (Toxotes jaculatrix) • Wikimedia Commons',
+            info: 'Mangrove roots act as sheltered nurseries for brackish-water fish (such as archerfish and mullet), which feed on algae and invertebrates.'
+          },
+          {
+            id: 6, x: 235, y: 65, name: 'Kingfishers', role: 'Predator',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Todiramphus_chloris,_collared_kingfisher.jpg?width=600',
+            credit: 'Collared kingfisher (Todiramphus chloris) • Wikimedia Commons',
+            info: 'Collared kingfishers perch on mangrove branches and dive for mudskippers, crabs and small fish.'
+          },
+          {
+            id: 7, x: 340, y: 148, name: 'Smooth-coated otters', role: 'Top Predator',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Lutrogale_perspicillata_-_Jurong_Eco_Garden.jpg?width=600',
+            credit: 'Smooth-coated otter, Singapore • JJ Harrison (CC BY-SA 4.0)',
+            info: 'Native aquatic mammals (Lutrogale perspicillata) hunting fish in Sungei Buloh channels.'
+          },
+          {
+            id: 8, x: 315, y: 105, name: 'Water monitors', role: 'Predator / Scavenger',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Varanus_salvator_(Asian_water_monitor).jpg?width=600',
+            credit: 'Asian water monitor, Sungei Buloh • Wikimedia Commons (CC BY 4.0)',
+            info: 'Malayan water monitors (Varanus salvator) swim well and feed on fish, crabs and carrion.'
+          }
+        ]
+      },
+      rainforest: {
+        location: 'Bukit Timah & Central Catchment Nature Reserves',
+        title: 'Tropical Rainforest Ecosystem',
+        summary: 'Multi-layered primary and mature secondary forest supporting thousands of terrestrial plant, insect, bird and mammal species.',
+        abiotic: 'High humidity, heavy rainfall, warm year-round temperatures, shaded forest floor and nutrient-poor soil.',
+        bg: '#14532d',
+        hotspots: [
+          {
+            id: 1, x: 70, y: 60, name: 'Native rainforest trees', role: 'Producer',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Bukit-timah-singapore.jpg?width=600',
+            credit: 'Bukit Timah Nature Reserve, Singapore • Wikimedia Commons (CC BY-SA 3.0)',
+            info: 'Tall dipterocarps and fruiting trees capture sunlight in the canopy and produce leaves, fruits and wood.'
+          },
+          {
+            id: 2, x: 115, y: 165, name: 'Ants', role: 'Consumer',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Weaver_Ants_-_Oecophylla_smaragdina.jpg?width=600',
+            credit: 'Weaver ants (Oecophylla smaragdina) • Wikimedia Commons (CC BY-SA 4.0)',
+            info: 'Abundant forest insects feeding on plant sap, nectar and organic matter; key prey for pangolins.'
+          },
+          {
+            id: 3, x: 185, y: 172, name: 'Termites', role: 'Primary Consumer',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Termites_(Nasutitermes_sp.)_(6760731623).jpg?width=600',
+            credit: 'Forest termites (Nasutitermes sp.) • Bernard DUPONT (CC BY-SA 2.0)',
+            info: 'Feed on dead wood and plant fibres on the forest floor, helping break down tough cellulose.'
+          },
+          {
+            id: 4, x: 275, y: 162, name: 'Sunda pangolins', role: 'Secondary Consumer',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Trenggiling_Sunda_Sunda_Pangolin_Manis_javanica.jpg?width=600',
+            credit: 'Sunda pangolin (Manis javanica) • Frendi Apen Irawan (CC BY-SA 4.0)',
+            info: 'Critically Endangered native mammal (Manis javanica) using its long sticky tongue to eat ants and termites.'
+          },
+          {
+            id: 5, x: 175, y: 88, name: 'Plantain squirrels', role: 'Primary Consumer',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Callosciurus_notatus_in_Singapore_Zoo.jpg?width=600',
+            credit: 'Plantain squirrel (Callosciurus notatus), Singapore • Wikimedia Commons (CC BY-SA 3.0)',
+            info: 'Common native tree squirrels feeding on forest fruits, seeds and tree bark.'
+          },
+          {
+            id: 6, x: 265, y: 95, name: 'Long-tailed macaques', role: 'Omnivorous Consumer',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Macaca_fascicularis.jpg?width=600',
+            credit: 'Long-tailed macaque, Singapore • André Ueberbach (CC BY-SA 2.0)',
+            info: 'Social forest primates eating mainly fruits, leaves and occasional insects.'
+          },
+          {
+            id: 7, x: 335, y: 55, name: 'Oriental pied hornbills', role: 'Consumer',
+            img: 'https://commons.wikimedia.org/wiki/Special:FilePath/Anthracoceros_albirostris.jpg?width=600',
+            credit: 'Oriental pied hornbill (Anthracoceros albirostris) • Public Domain',
+            info: 'Large native forest birds that disperse seeds by eating rainforest fruits, plus insects and small prey.'
+          }
+        ]
+      }
+    };
+
+    function selectHabitat(key) {
+      if (!HABITATS[key]) key = 'mangrove';
+      const h = HABITATS[key];
+      if (!state.surveyedHabitats.includes(key)) {
+        state.surveyedHabitats.push(key);
+        saveState();
+      }
+      document.querySelectorAll('.hab-tab').forEach(btn => {
+        const active = btn.id === `hab-tab-${key}`;
+        btn.className = `hab-tab px-4 py-2.5 rounded-xl text-sm font-semibold transition border ${
+          active ? 'bg-forest-800 text-white border-forest-800 shadow' : 'bg-sand-50 text-slate-700 border-sand-200 hover:bg-sand-100'
+        }`;
+      });
+      document.getElementById('hab-location-tag').textContent = h.location;
+      document.getElementById('hab-title').textContent = h.title;
+      document.getElementById('hab-summary').textContent = h.summary;
+      document.getElementById('hab-abiotic').textContent = h.abiotic;
+
+      // Render Habitat SVG Scene
+      const sceneLayer = key === 'mangrove'
+        ? `<rect width="400" height="115" fill="#bae6fd"/><rect y="115" width="400" height="95" fill="#0f766e"/><path d="M0 122 Q110 102 220 125 T400 118 L400 142 L0 142 Z" fill="#78350f"/><ellipse cx="75" cy="70" rx="52" ry="30" fill="#15803d"/><path d="M55 95 L42 132 M75 95 L75 135 M95 95 L112 132" stroke="#451a03" stroke-width="4"/>`
+        : `<rect width="400" height="210" fill="#052e16"/><ellipse cx="80" cy="52" rx="75" ry="42" fill="#15803d"/><ellipse cx="220" cy="48" rx="85" ry="45" fill="#166534"/><ellipse cx="345" cy="60" rx="65" ry="38" fill="#15803d"/><rect y="150" width="400" height="60" fill="#3f2e18"/><rect x="65" y="75" width="16" height="90" fill="#573d21"/><rect x="210" y="70" width="20" height="95" fill="#573d21"/>`;
+
+      const hotspotsSVG = h.hotspots.map(pt => `
+        <g class="habitat-hotspot" onclick="inspectHotspot('${key}', ${pt.id})" tabindex="0" role="button" aria-label="${pt.name}">
+          <circle cx="${pt.x}" cy="${pt.y}" r="14" fill="#ffffff" stroke="#0f3f22" stroke-width="2.5"/>
+          <text x="${pt.x}" y="${pt.y + 4}" text-anchor="middle" font-size="11" font-weight="800" fill="#0f3f22">${pt.id}</text>
+        </g>
+      `).join('');
+
+      document.getElementById('habitat-svg-container').innerHTML = `
+        <svg viewBox="0 0 400 210" class="w-full h-auto block">${sceneLayer}${hotspotsSVG}</svg>
+      `;
+
+      document.getElementById('habitat-species-pills').innerHTML = h.hotspots.map(pt => `
+        <button onclick="inspectHotspot('${key}', ${pt.id})" class="px-3 py-1.5 rounded-lg bg-sand-100 hover:bg-forest-100 text-slate-800 text-xs font-semibold border border-sand-200 transition">
+          ${pt.id}. ${pt.name}
+        </button>
+      `).join('');
+
+      inspectHotspot(key, h.hotspots[0].id);
+    }
+
+    function inspectHotspot(habKey, id) {
+      const pt = HABITATS[habKey].hotspots.find(p => p.id === id);
+      const fallbackUrl = `https://placehold.co/600x360/14532d/dcfce7?text=${encodeURIComponent(pt.name)}`;
+      document.getElementById('hab-hotspot-detail').innerHTML = `
+        <div class="space-y-3">
+          <div class="rounded-xl overflow-hidden border border-forest-200 bg-forest-950/10">
+            <img src="${pt.img}" alt="${pt.name}"
+              onerror="this.onerror=null;this.src='${fallbackUrl}';"
+              class="w-full h-44 sm:h-48 object-cover block" loading="lazy" />
+          </div>
+          <div class="flex items-center justify-between gap-2">
+            <h5 class="font-bold text-slate-900 text-base">${pt.id}. ${pt.name}</h5>
+            <span class="px-2.5 py-0.5 rounded-full bg-forest-100 text-forest-800 text-[11px] font-bold shrink-0">${pt.role}</span>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">${pt.info}</p>
+          <p class="text-[11px] text-slate-500">${pt.credit}</p>
+        </div>
+      `;
+    }
+
+    const M1_CLASSIFY_ITEMS = [
+      { id: 'c1', text: 'All the smooth-coated otters living in Marina Reservoir.', ans: 'Population' },
+      { id: 'c2', text: 'The muddy intertidal floor where fiddler crabs burrow.', ans: 'Habitat' },
+      { id: 'c3', text: 'All the mangrove trees, crabs, mudskippers, fish and kingfishers living together at Sungei Buloh.', ans: 'Community' },
+      { id: 'c4', text: 'Bukit Timah Nature Reserve\'s rainforest organisms interacting with rainfall, sunlight, humidity and soil.', ans: 'Ecosystem' },
+      { id: 'c5', text: 'All the Sunda pangolins living in Central Catchment Nature Reserve.', ans: 'Population' },
+      { id: 'c6', text: 'Sisters\' Islands coral reef organisms interacting with seawater salinity, tides and temperature.', ans: 'Ecosystem' }
+    ];
+
+    function renderM1Classification() {
+      const container = document.getElementById('m1-classify-list');
+      container.innerHTML = M1_CLASSIFY_ITEMS.map((item, i) => `
+        <div class="p-3.5 rounded-xl bg-sand-50 border border-sand-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p class="text-sm text-slate-800"><strong>${i + 1}.</strong> ${item.text}</p>
+          <select id="m1-sel-${item.id}" class="px-3 py-2 rounded-lg border border-sand-300 bg-white text-sm font-semibold text-slate-800 shrink-0">
+            <option value="">-- Select --</option>
+            <option value="Habitat">Habitat</option>
+            <option value="Population">Population</option>
+            <option value="Community">Community</option>
+            <option value="Ecosystem">Ecosystem</option>
+          </select>
+        </div>
+      `).join('');
+    }
+
+    function checkM1Classification() {
+      let correct = 0;
+      M1_CLASSIFY_ITEMS.forEach(item => {
+        const sel = document.getElementById(`m1-sel-${item.id}`);
+        const ok = sel.value === item.ans;
+        if (ok) correct++;
+        sel.className = `px-3 py-2 rounded-lg border text-sm font-semibold shrink-0 ${
+          ok ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-red-400 bg-red-50 text-red-900'
+        }`;
+      });
+      const fb = document.getElementById('m1-classify-feedback');
+      if (correct === M1_CLASSIFY_ITEMS.length) {
+        fb.textContent = `Spot on! ${correct}/${M1_CLASSIFY_ITEMS.length} classified correctly.`;
+        fb.className = 'text-sm font-bold text-emerald-700';
+        state.m1ClassifyDone = true;
+        saveState();
+      } else {
+        fb.textContent = `${correct}/${M1_CLASSIFY_ITEMS.length} correct. Tip: Population = one species; Community = many species; Ecosystem = community + abiotic environment.`;
+        fb.className = 'text-sm font-semibold text-amber-800';
+      }
+    }
+
+    const M1_MISCONCEPTIONS = [
+      {
+        id: 'mc1',
+        q: 'A student writes: "The population of Sungei Buloh includes mangrove trees, crabs, mudskippers and otters." Why is this incorrect?',
+        opts: [
+          'A population refers only to organisms of ONE species in an area; different species together form a community.',
+          'Mangrove trees are abiotic factors, so they cannot be part of a population.',
+          'Otters live in freshwater, so they never visit mangroves.'
+        ],
+        ans: 0,
+        exp: 'Correct! A population is strictly all individuals of one single species in a given area. Multiple interacting species form a community.'
+      },
+      {
+        id: 'mc2',
+        q: 'What is the key difference between a habitat and an ecosystem?',
+        opts: [
+          'A habitat only contains animals, while an ecosystem only contains plants.',
+          'A habitat is simply the place where an organism lives, whereas an ecosystem includes the whole community interacting with its abiotic environment.',
+          'Habitats are always larger than ecosystems.'
+        ],
+        ans: 1,
+        exp: 'Correct! A habitat is an organism\'s address (where it lives), while an ecosystem encompasses both the living community and non-living abiotic interactions.'
+      }
+    ];
+
+    function renderM1Misconceptions() {
+      const container = document.getElementById('m1-misconceptions');
+      container.innerHTML = M1_MISCONCEPTIONS.map(m => `
+        <div class="p-4 rounded-2xl bg-sand-50 border border-sand-200 space-y-2.5">
+          <p class="font-semibold text-sm text-slate-900">${m.q}</p>
+          <div class="space-y-2">
+            ${m.opts.map((opt, idx) => `
+              <button onclick="answerM1Misconception('${m.id}', ${idx})" class="w-full text-left px-3.5 py-2.5 rounded-xl bg-white hover:bg-forest-50 border border-sand-200 text-sm text-slate-800 transition">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+          <div id="fb-${m.id}" class="text-xs font-medium hidden p-2.5 rounded-lg"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerM1Misconception(id, idx) {
+      const item = M1_MISCONCEPTIONS.find(m => m.id === id);
+      const fb = document.getElementById(`fb-${id}`);
+      fb.classList.remove('hidden');
+      if (idx === item.ans) {
+        fb.textContent = item.exp;
+        fb.className = 'text-xs font-semibold p-2.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200';
+        state.m1MisconceptionsDone[id] = true;
+        saveState();
+      } else {
+        fb.textContent = 'Not quite—re-read the Edexcel definitions at the top of Mission 1 and try again.';
+        fb.className = 'text-xs font-semibold p-2.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200';
+      }
+    }
+
+    /* -------------------------------------------------------------------
+       5. MISSION 2: TROPHIC LEVELS & DECOMPOSERS (4.6)
+    ------------------------------------------------------------------- */
+    const TROPHIC_MODELS = {
+      aquatic: {
+        disclaimer: 'Simplified Aquatic Teaching Model: Aquatic algae → Small fish → Larger predatory fish → Smooth-coated otter.',
+        levels: ['Producer', 'Primary Consumer', 'Secondary Consumer', 'Tertiary Consumer'],
+        items: [
+          { id: 'algae', label: 'Aquatic algae', ans: 'Producer' },
+          { id: 'smallfish', label: 'Small herbivorous fish', ans: 'Primary Consumer' },
+          { id: 'predfish', label: 'Larger predatory fish', ans: 'Secondary Consumer' },
+          { id: 'otter', label: 'Smooth-coated otter', ans: 'Tertiary Consumer' }
+        ]
+      },
+      rainforest: {
+        disclaimer: 'Simplified Rainforest Teaching Model: Native rainforest trees (dead wood) → Termites → Sunda pangolin → Reticulated python (occasional predator).',
+        levels: ['Producer', 'Primary Consumer', 'Secondary Consumer', 'Tertiary Consumer'],
+        items: [
+          { id: 'trees', label: 'Native rainforest trees', ans: 'Producer' },
+          { id: 'termites', label: 'Termites', ans: 'Primary Consumer' },
+          { id: 'pangolin', label: 'Sunda pangolin', ans: 'Secondary Consumer' },
+          { id: 'python', label: 'Reticulated python', ans: 'Tertiary Consumer' }
+        ]
+      }
+    };
+
+    let currentTrophicModel = 'aquatic';
+    let selectedTrophicChip = null;
+    let trophicPlacements = {};
+
+    function switchTrophicModel(key) {
+      currentTrophicModel = key;
+      selectedTrophicChip = null;
+      trophicPlacements = {};
+      ['aquatic', 'rainforest'].forEach(k => {
+        const btn = document.getElementById(`tm-btn-${k}`);
+        btn.className = k === key
+          ? 'px-3.5 py-2 rounded-xl text-xs font-bold border bg-forest-800 text-white border-forest-800'
+          : 'px-3.5 py-2 rounded-xl text-xs font-bold border bg-sand-50 text-slate-700 border-sand-300 hover:bg-sand-100';
+      });
+      document.getElementById('tm-feedback').textContent = '';
+      renderTrophicSorter();
+    }
+
+    function renderTrophicSorter() {
+      const model = TROPHIC_MODELS[currentTrophicModel];
+      document.getElementById('tm-disclaimer').textContent = model.disclaimer;
+
+      const placedIds = Object.values(trophicPlacements);
+      const poolItems = model.items.filter(i => !placedIds.includes(i.id));
+      // Deterministic shuffle for display
+      const poolEl = document.getElementById('tm-pool');
+      poolEl.innerHTML = poolItems.length ? poolItems.slice().reverse().map(item => `
+        <button draggable="true" ondragstart="dragTrophic(event, '${item.id}')" onclick="selectTrophicChip('${item.id}')"
+          class="draggable-chip px-3.5 py-2 rounded-xl text-sm font-semibold border transition shadow-xs ${
+            selectedTrophicChip === item.id
+              ? 'bg-amber-100 border-amber-500 text-amber-950 ring-2 ring-amber-400'
+              : 'bg-white border-sand-300 text-slate-800 hover:border-forest-500'
+          }">
+          ${item.label}
+        </button>
+      `).join('') : '<span class="text-xs text-slate-500 italic">All organisms placed! Click "Check Trophic Levels".</span>';
+
+      const zonesEl = document.getElementById('tm-zones');
+      zonesEl.innerHTML = model.levels.map((lvl, idx) => {
+        const placedId = trophicPlacements[lvl];
+        const placedItem = model.items.find(i => i.id === placedId);
+        return `
+          <div ondragover="event.preventDefault()" ondrop="dropTrophic(event, '${lvl}')" onclick="placeInTrophicZone('${lvl}')"
+            class="p-4 rounded-2xl border-2 border-dashed transition cursor-pointer min-h-[104px] flex flex-col justify-between ${
+              selectedTrophicChip ? 'border-amber-400 bg-amber-50/40' : 'border-sand-300 bg-sand-50 hover:border-mangrove-400'
+            }">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-mangrove-700">Level ${idx + 1}</span>
+              <h4 class="font-bold text-slate-900 text-sm">${lvl}</h4>
+            </div>
+            <div class="mt-2">
+              ${placedItem
+                ? `<div class="px-3 py-1.5 rounded-lg bg-forest-800 text-white text-xs font-bold flex items-center justify-between">
+                     <span>${placedItem.label}</span>
+                     <span class="text-amber-300 ml-2">&times;</span>
+                   </div>`
+                : `<span class="text-xs text-slate-400">Drop or click to place</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function dragTrophic(ev, id) { ev.dataTransfer.setData('text/plain', id); selectedTrophicChip = id; }
+    function selectTrophicChip(id) { selectedTrophicChip = (selectedTrophicChip === id) ? null : id; renderTrophicSorter(); }
+    function dropTrophic(ev, lvl) {
+      ev.preventDefault();
+      const id = ev.dataTransfer.getData('text/plain') || selectedTrophicChip;
+      if (id) assignTrophic(lvl, id);
+    }
+    function placeInTrophicZone(lvl) {
+      if (selectedTrophicChip) {
+        assignTrophic(lvl, selectedTrophicChip);
+      } else if (trophicPlacements[lvl]) {
+        delete trophicPlacements[lvl];
+        renderTrophicSorter();
+      }
+    }
+    function assignTrophic(lvl, id) {
+      Object.keys(trophicPlacements).forEach(k => { if (trophicPlacements[k] === id) delete trophicPlacements[k]; });
+      trophicPlacements[lvl] = id;
+      selectedTrophicChip = null;
+      renderTrophicSorter();
+    }
+    function resetCurrentTrophicModel() { trophicPlacements = {}; selectedTrophicChip = null; renderTrophicSorter(); }
+
+    function checkTrophicSort() {
+      const model = TROPHIC_MODELS[currentTrophicModel];
+      let correct = 0;
+      model.items.forEach(item => {
+        if (trophicPlacements[item.ans] === item.id) correct++;
+      });
+      const fb = document.getElementById('tm-feedback');
+      if (correct === model.items.length) {
+        fb.textContent = `Excellent! All ${correct}/4 trophic levels are scientifically accurate.`;
+        fb.className = 'text-sm font-bold text-emerald-700';
+        if (!state.m2ModelsCompleted.includes(currentTrophicModel)) {
+          state.m2ModelsCompleted.push(currentTrophicModel);
+          saveState();
+        }
+      } else {
+        fb.textContent = `${correct}/4 correct. Remember: Producers photosynthesise (Level 1), Primary consumers eat producers (Level 2), and so on.`;
+        fb.className = 'text-sm font-semibold text-amber-800';
+      }
+    }
+
+    function renderM2Quizzes() {
+      document.getElementById('m2-context-quiz').innerHTML = `
+        <p class="text-sm font-semibold text-slate-900">In Chain 1 vs Chain 2 above, which trophic levels does the smooth-coated otter occupy?</p>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <button onclick="checkM2Context(0)" class="p-3 rounded-xl border border-sand-200 bg-sand-50 hover:bg-forest-50 text-xs font-semibold text-left">Always a tertiary consumer</button>
+          <button onclick="checkM2Context(1)" class="p-3 rounded-xl border border-sand-200 bg-sand-50 hover:bg-forest-50 text-xs font-semibold text-left">Secondary consumer in Chain 1; Tertiary consumer in Chain 2</button>
+          <button onclick="checkM2Context(2)" class="p-3 rounded-xl border border-sand-200 bg-sand-50 hover:bg-forest-50 text-xs font-semibold text-left">Primary consumer in Chain 1; Secondary consumer in Chain 2</button>
+        </div>
+        <div id="m2-context-fb" class="text-xs font-semibold hidden p-3 rounded-xl"></div>
+      `;
+
+      document.getElementById('m2-decomposer-quiz').innerHTML = `
+        <p class="text-sm font-semibold text-slate-900">Which statement accurately describes the role of decomposers (bacteria and fungi) in a mangrove or rainforest ecosystem?</p>
+        <div class="space-y-2">
+          <button onclick="checkM2Decomposer(0)" class="w-full p-3 rounded-xl border border-sand-200 bg-sand-50 hover:bg-purple-50 text-xs font-semibold text-left">They only decompose apex predators at the very end of a food chain.</button>
+          <button onclick="checkM2Decomposer(1)" class="w-full p-3 rounded-xl border border-sand-200 bg-sand-50 hover:bg-purple-50 text-xs font-semibold text-left">They break down dead organisms and waste from ALL trophic levels, recycling mineral ions back to producers.</button>
+          <button onclick="checkM2Decomposer(2)" class="w-full p-3 rounded-xl border border-sand-200 bg-sand-50 hover:bg-purple-50 text-xs font-semibold text-left">They photosynthesise using sunlight just like producers.</button>
+        </div>
+        <div id="m2-decomp-fb" class="text-xs font-semibold hidden p-3 rounded-xl"></div>
+      `;
+    }
+
+    function checkM2Context(idx) {
+      const fb = document.getElementById('m2-context-fb');
+      fb.classList.remove('hidden');
+      if (idx === 1) {
+        fb.textContent = 'Correct! An organism\'s trophic level depends on what it eats in that specific food chain.';
+        fb.className = 'text-xs font-semibold p-3 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200';
+        state.m2ContextDone = true;
+        saveState();
+      } else {
+        fb.textContent = 'Check the chain step-by-step: Algae (Producer) → Herbivorous fish (Primary) → Otter (Secondary).';
+        fb.className = 'text-xs font-semibold p-3 rounded-xl bg-amber-50 text-amber-900 border border-amber-200';
+      }
+    }
+
+    function checkM2Decomposer(idx) {
+      const fb = document.getElementById('m2-decomp-fb');
+      fb.classList.remove('hidden');
+      if (idx === 1) {
+        fb.textContent = 'Correct! Dead leaves, animal waste, and dead consumers at every trophic level are broken down by bacteria and fungi.';
+        fb.className = 'text-xs font-semibold p-3 rounded-xl bg-emerald-50 text-emerald-900 border border-emerald-200';
+        state.m2DecomposerDone = true;
+        saveState();
+      } else {
+        fb.textContent = 'Look at the purple dashed arrows in the diagram—decomposers receive dead organic matter from every trophic level.';
+        fb.className = 'text-xs font-semibold p-3 rounded-xl bg-amber-50 text-amber-900 border border-amber-200';
+      }
+    }
+
+    /* -------------------------------------------------------------------
+       6. MISSION 3: INTERACTIVE FOOD WEB BUILDER (4.7)
+    ------------------------------------------------------------------- */
+    const FOOD_WEBS = {
+      mangrove: {
+        note: 'Sungei Buloh Mangrove Food Web (Simplified teaching model — 8 verified local feeding links).',
+        nodes: [
+          { id: 'mangrove', label: 'Mangrove Trees', sub: 'Producer', x: 180, y: 390, color: 'bg-emerald-100 border-emerald-500 text-emerald-950' },
+          { id: 'algae', label: 'Algae', sub: 'Producer', x: 560, y: 390, color: 'bg-emerald-100 border-emerald-500 text-emerald-950' },
+          { id: 'crab', label: 'Fiddler Crabs', sub: 'Primary Consumer', x: 160, y: 265, color: 'bg-amber-100 border-amber-500 text-amber-950' },
+          { id: 'mudskipper', label: 'Mudskippers', sub: 'Consumer', x: 400, y: 265, color: 'bg-amber-100 border-amber-500 text-amber-950' },
+          { id: 'fish', label: 'Fish', sub: 'Consumer', x: 640, y: 265, color: 'bg-amber-100 border-amber-500 text-amber-950' },
+          { id: 'kingfisher', label: 'Kingfishers', sub: 'Predator', x: 175, y: 85, color: 'bg-orange-100 border-orange-500 text-orange-950' },
+          { id: 'monitor', label: 'Water Monitors', sub: 'Predator', x: 410, y: 85, color: 'bg-orange-100 border-orange-500 text-orange-950' },
+          { id: 'otter', label: 'Smooth-Coated Otters', sub: 'Top Predator', x: 645, y: 85, color: 'bg-rose-100 border-rose-500 text-rose-950' }
+        ],
+        validLinks: [
+          ['mangrove', 'crab'],
+          ['algae', 'mudskipper'],
+          ['algae', 'fish'],
+          ['crab', 'kingfisher'],
+          ['crab', 'monitor'],
+          ['mudskipper', 'kingfisher'],
+          ['fish', 'kingfisher'],
+          ['fish', 'otter'],
+          ['fish', 'monitor']
+        ]
+      },
+      rainforest: {
+        note: 'Bukit Timah Rainforest Food Web (Simplified teaching model — separate from aquatic otters).',
+        nodes: [
+          { id: 'trees', label: 'Native Rainforest Trees', sub: 'Producer (leaves, fruit, wood)', x: 400, y: 390, color: 'bg-emerald-100 border-emerald-500 text-emerald-950' },
+          { id: 'ants', label: 'Ants', sub: 'Primary Consumer', x: 155, y: 255, color: 'bg-amber-100 border-amber-500 text-amber-950' },
+          { id: 'termites', label: 'Termites', sub: 'Primary Consumer', x: 350, y: 255, color: 'bg-amber-100 border-amber-500 text-amber-950' },
+          { id: 'squirrel', label: 'Plantain Squirrels', sub: 'Primary Consumer', x: 615, y: 255, color: 'bg-amber-100 border-amber-500 text-amber-950' },
+          { id: 'pangolin', label: 'Sunda Pangolins', sub: 'Secondary Consumer', x: 235, y: 85, color: 'bg-orange-100 border-orange-500 text-orange-950' },
+          { id: 'hornbill', label: 'Oriental Pied Hornbills', sub: 'Consumer (Fruit & Insects)', x: 475, y: 85, color: 'bg-orange-100 border-orange-500 text-orange-950' },
+          { id: 'eagle', label: 'Changeable Hawk-Eagles', sub: 'Predator', x: 675, y: 85, color: 'bg-rose-100 border-rose-500 text-rose-950' }
+        ],
+        validLinks: [
+          ['trees', 'ants'],
+          ['trees', 'termites'],
+          ['trees', 'squirrel'],
+          ['trees', 'hornbill'],
+          ['ants', 'pangolin'],
+          ['termites', 'pangolin'],
+          ['ants', 'hornbill'],
+          ['squirrel', 'eagle']
+        ]
+      }
+    };
+
+    let activeWebKey = 'mangrove';
+    let selectedWebSource = null;
+
+    function switchFoodWeb(key) {
+      activeWebKey = key;
+      selectedWebSource = null;
+      ['mangrove', 'rainforest'].forEach(k => {
+        const btn = document.getElementById(`fw-tab-${k}`);
+        btn.className = k === key
+          ? 'px-4 py-2 rounded-xl text-xs font-bold border bg-forest-800 text-white border-forest-800 shadow'
+          : 'px-4 py-2 rounded-xl text-xs font-bold border bg-sand-50 text-slate-700 border-sand-300 hover:bg-sand-100';
+      });
+      renderFoodWeb();
+    }
+
+    function renderFoodWeb() {
+      const web = FOOD_WEBS[activeWebKey];
+      const completed = state.fwCompleted[activeWebKey] || [];
+      document.getElementById('fw-model-note').textContent = web.note;
+      document.getElementById('fw-progress-pill').textContent = `${completed.length} / ${web.validLinks.length} connections`;
+
+      // Render nodes
+      const nodesLayer = document.getElementById('fw-nodes-layer');
+      nodesLayer.innerHTML = web.nodes.map(n => `
+        <button onclick="handleWebNodeClick('${n.id}')"
+          style="left: ${(n.x / 800) * 100}%; top: ${(n.y / 450) * 100}%; transform: translate(-50%, -50%);"
+          class="web-node absolute px-3 py-2 rounded-xl border-2 text-center shadow-sm min-w-[122px] ${n.color} ${selectedWebSource === n.id ? 'selected-source' : ''}">
+          <span class="block text-xs font-bold leading-tight">${n.label}</span>
+          <span class="block text-[10px] opacity-80">${n.sub}</span>
+        </button>
+      `).join('');
+
+      // Render SVG directional arrows
+      const arrowsGroup = document.getElementById('fw-arrows-group');
+      arrowsGroup.innerHTML = completed.map(pairStr => {
+        const [fromId, toId] = pairStr.split('->');
+        const a = web.nodes.find(n => n.id === fromId);
+        const b = web.nodes.find(n => n.id === toId);
+        if (!a || !b) return '';
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const padStart = 28;
+        const padEnd = 34;
+        const x1 = a.x + (dx / dist) * padStart;
+        const y1 = a.y + (dy / dist) * padStart;
+        const x2 = b.x - (dx / dist) * padEnd;
+        const y2 = b.y - (dy / dist) * padEnd;
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#0f766e" stroke-width="3" marker-end="url(#fw-arrow-head)"/>`;
+      }).join('');
+    }
+
+    function handleWebNodeClick(nodeId) {
+      const fb = document.getElementById('fw-feedback');
+      const web = FOOD_WEBS[activeWebKey];
+      const node = web.nodes.find(n => n.id === nodeId);
+
+      if (!selectedWebSource) {
+        selectedWebSource = nodeId;
+        fb.textContent = `Selected "${node.label}" (organism being eaten). Now click the organism that eats it.`;
+        fb.className = 'text-sm font-semibold text-amber-800 flex-1 min-w-[220px]';
+        renderFoodWeb();
+        return;
+      }
+
+      if (selectedWebSource === nodeId) {
+        selectedWebSource = null;
+        fb.textContent = 'Selection cleared. Click an organism being eaten to draw an arrow.';
+        fb.className = 'text-sm font-medium text-slate-700 flex-1 min-w-[220px]';
+        renderFoodWeb();
+        return;
+      }
+
+      const sourceNode = web.nodes.find(n => n.id === selectedWebSource);
+      const pairKey = `${selectedWebSource}->${nodeId}`;
+      const isValid = web.validLinks.some(([f, t]) => f === selectedWebSource && t === nodeId);
+      const isReversed = web.validLinks.some(([f, t]) => f === nodeId && t === selectedWebSource);
+
+      if (isValid) {
+        if (!state.fwCompleted[activeWebKey].includes(pairKey)) {
+          state.fwCompleted[activeWebKey].push(pairKey);
+          saveState();
+          fb.textContent = `Correct! Energy transfers from ${sourceNode.label} → ${node.label}.`;
+          fb.className = 'text-sm font-bold text-emerald-700 flex-1 min-w-[220px]';
+        } else {
+          fb.textContent = `You already connected ${sourceNode.label} → ${node.label}.`;
+          fb.className = 'text-sm font-medium text-slate-600 flex-1 min-w-[220px]';
+        }
+      } else if (isReversed) {
+        fb.textContent = `Arrow reversed! Remember: arrows point FROM the organism being eaten TO the organism doing the eating (${node.label} → ${sourceNode.label}).`;
+        fb.className = 'text-sm font-bold text-red-700 flex-1 min-w-[220px]';
+      } else {
+        fb.textContent = `No direct feeding link between ${sourceNode.label} and ${node.label} in this simplified Singapore food web. Try another pair.`;
+        fb.className = 'text-sm font-semibold text-amber-800 flex-1 min-w-[220px]';
+      }
+
+      selectedWebSource = null;
+      renderFoodWeb();
+    }
+
+    function giveFoodWebHint() {
+      const web = FOOD_WEBS[activeWebKey];
+      const completed = state.fwCompleted[activeWebKey];
+      const missing = web.validLinks.find(([f, t]) => !completed.includes(`${f}->${t}`));
+      const fb = document.getElementById('fw-feedback');
+      if (!missing) {
+        fb.textContent = 'You have already completed every connection in this food web!';
+        fb.className = 'text-sm font-bold text-emerald-700 flex-1 min-w-[220px]';
+        return;
+      }
+      const a = web.nodes.find(n => n.id === missing[0]);
+      const b = web.nodes.find(n => n.id === missing[1]);
+      fb.textContent = `Hint: Try connecting ${a.label} → ${b.label}.`;
+      fb.className = 'text-sm font-semibold text-mangrove-800 flex-1 min-w-[220px]';
+    }
+
+    function resetCurrentFoodWeb() {
+      state.fwCompleted[activeWebKey] = [];
+      selectedWebSource = null;
+      saveState();
+      renderFoodWeb();
+    }
+
+    const M3_QUESTIONS = [
+      {
+        id: 'm3q1',
+        q: 'In the Sungei Buloh mangrove food web, which predator feeds on crabs, mudskippers AND fish?',
+        opts: ['Smooth-coated otter', 'Kingfisher', 'Fiddler crab'],
+        ans: 1,
+        exp: 'Correct! Kingfishers link multiple overlapping food chains by preying on crabs, mudskippers and fish.'
+      },
+      {
+        id: 'm3q2',
+        q: 'Why are Sunda pangolins and smooth-coated otters placed in SEPARATE food webs?',
+        opts: [
+          'They live in different habitats (rainforest vs waterways) and belong to different feeding relationships.',
+          'Pangolins are producers whereas otters are consumers.',
+          'Otters do not live in Singapore.'
+        ],
+        ans: 0,
+        exp: 'Correct! Accurate food webs reflect genuine feeding relationships within a shared ecosystem, never forced connections.'
+      }
+    ];
+
+    function renderM3Analysis() {
+      document.getElementById('m3-analysis-questions').innerHTML = M3_QUESTIONS.map(q => `
+        <div class="p-4 rounded-2xl bg-sand-50 border border-sand-200 space-y-2.5">
+          <p class="font-semibold text-sm text-slate-900">${q.q}</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            ${q.opts.map((o, idx) => `
+              <button onclick="answerM3('${q.id}', ${idx})" class="p-2.5 rounded-xl bg-white hover:bg-forest-50 border border-sand-200 text-xs font-semibold text-left transition">${o}</button>
+            `).join('')}
+          </div>
+          <div id="fb-${q.id}" class="hidden text-xs font-semibold p-2.5 rounded-lg"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerM3(id, idx) {
+      const q = M3_QUESTIONS.find(x => x.id === id);
+      const fb = document.getElementById(`fb-${id}`);
+      fb.classList.remove('hidden');
+      if (idx === q.ans) {
+        fb.textContent = q.exp;
+        fb.className = 'text-xs font-semibold p-2.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200';
+        state.m3AnalysisDone[id] = true;
+        saveState();
+      } else {
+        fb.textContent = 'Check the food webs above and try again.';
+        fb.className = 'text-xs font-semibold p-2.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200';
+      }
+    }
+
+    /* -------------------------------------------------------------------
+       7. MISSION 4: ECOSYSTEM CHANGE SIMULATOR (4.6 & 4.7)
+    ------------------------------------------------------------------- */
+    const SCENARIOS = {
+      A: {
+        habitat: 'Mangrove / River Ecosystem',
+        title: 'Scenario A: Pollution Reduces Fish Populations',
+        desc: 'A chemical runoff pollution event lowers dissolved oxygen and sharply reduces fish populations in a Singapore waterway.',
+        prompts: [
+          { label: 'Food available for smooth-coated otters:', ans: 'Decreases' },
+          { label: 'Smooth-coated otter population:', ans: 'Decreases' },
+          { label: 'Kingfisher & heron populations:', ans: 'Decreases' }
+        ],
+        bars: [
+          { name: 'Aquatic Algae', before: 70, after: 85, color: 'bg-emerald-500' },
+          { name: 'Fish Population', before: 75, after: 25, color: 'bg-sky-500' },
+          { name: 'Smooth-Coated Otters', before: 65, after: 30, color: 'bg-amber-600' },
+          { name: 'Kingfishers', before: 65, after: 45, color: 'bg-orange-500' }
+        ],
+        explanation: 'With far fewer fish available, smooth-coated otters face a severe food shortage and may decline or move to other waterways. Kingfishers also lose a key prey source (though they may partly rely on crabs/mudskippers). Meanwhile, algae may temporarily increase because fewer herbivorous fish are grazing on it.'
+      },
+      B: {
+        habitat: 'Sungei Buloh Mangrove Ecosystem',
+        title: 'Scenario B: Mangrove Habitat Destruction',
+        desc: 'A large section of coastal mangrove forest is cleared for coastal development and aquaculture ponds.',
+        prompts: [
+          { label: 'Mangrove tree producers:', ans: 'Decreases' },
+          { label: 'Fiddler crab & juvenile fish populations:', ans: 'Decreases' },
+          { label: 'Top predators (otters & water monitors):', ans: 'Decreases' }
+        ],
+        bars: [
+          { name: 'Mangrove Trees (Producers)', before: 85, after: 30, color: 'bg-emerald-600' },
+          { name: 'Fiddler Crabs', before: 75, after: 35, color: 'bg-amber-500' },
+          { name: 'Juvenile Fish', before: 75, after: 35, color: 'bg-sky-500' },
+          { name: 'Predators (Otters / Kingfishers)', before: 65, after: 30, color: 'bg-rose-500' }
+        ],
+        explanation: 'Removing mangrove trees eliminates both primary producers and the sheltered root habitat that crabs and juvenile fish depend on. As primary and secondary consumers decline, less energy flows up the food web, reducing populations of predators such as kingfishers, water monitors and smooth-coated otters.'
+      },
+      C: {
+        habitat: 'Singapore Rivers & Reservoirs',
+        title: 'Scenario C: Successful River Restoration',
+        desc: 'Pollution is removed, banks are naturalised with native vegetation, and water quality and dissolved oxygen improve.',
+        prompts: [
+          { label: 'Aquatic plants & healthy algae:', ans: 'Increases' },
+          { label: 'Freshwater fish populations:', ans: 'Increases' },
+          { label: 'Smooth-coated otter population:', ans: 'Increases' }
+        ],
+        bars: [
+          { name: 'Aquatic Plants & Producers', before: 30, after: 80, color: 'bg-emerald-500' },
+          { name: 'Aquatic Invertebrates', before: 25, after: 75, color: 'bg-teal-500' },
+          { name: 'Fish Population', before: 25, after: 80, color: 'bg-sky-500' },
+          { name: 'Smooth-Coated Otters', before: 10, after: 70, color: 'bg-amber-600' }
+        ],
+        explanation: 'This mirrors Singapore\'s real-world river clean-up! Cleaner water allows sunlight to reach aquatic producers and raises dissolved oxygen. Thriving producers and invertebrates support abundant fish populations—providing the reliable food supply and healthy habitat needed for smooth-coated otters to return.'
+      },
+      D: {
+        habitat: 'Singapore Waterways & Reservoirs',
+        title: 'Scenario D: Successful Otter Conservation Programme',
+        desc: 'Following a highly successful otter conservation and habitat protection programme, the smooth-coated otter population in a Singapore reservoir increases significantly.',
+        prompts: [
+          { label: 'Fish population (main prey of otters):', ans: 'Decreases' },
+          { label: 'Aquatic algae & small invertebrates (eaten by fish):', ans: 'Increases' },
+          { label: 'Other fish-eating predators (e.g. herons & kingfishers):', ans: 'Decreases' }
+        ],
+        bars: [
+          { name: 'Smooth-Coated Otters', before: 35, after: 80, color: 'bg-amber-600' },
+          { name: 'Fish Population', before: 80, after: 40, color: 'bg-sky-500' },
+          { name: 'Aquatic Algae & Invertebrates', before: 45, after: 75, color: 'bg-emerald-500' },
+          { name: 'Competing Predators (Herons)', before: 65, after: 45, color: 'bg-orange-500' }
+        ],
+        explanation: 'When conservation efforts boost a top predator population like smooth-coated otters, predation on fish increases, causing fish numbers below them in the food chain to decrease. With fewer fish grazing on algae or feeding on small aquatic invertebrates, those lower-trophic-level populations can increase. Meanwhile, other fish-eating predators such as herons and kingfishers face greater competition for food, which may reduce their local numbers.'
+      }
+    };
+
+    let activeScenarioKey = 'A';
+
+    function selectScenario(key) {
+      activeScenarioKey = key;
+      ['A', 'B', 'C', 'D'].forEach(k => {
+        const btn = document.getElementById(`scen-tab-${k}`);
+        btn.className = k === key
+          ? 'scen-tab p-3.5 rounded-2xl text-left border-2 border-forest-700 bg-forest-50 shadow-sm'
+          : 'scen-tab p-3.5 rounded-2xl text-left border border-sand-200 bg-white hover:bg-sand-50';
+      });
+      const s = SCENARIOS[key];
+      document.getElementById('scen-habitat-tag').textContent = s.habitat;
+      document.getElementById('scen-title').textContent = s.title;
+      document.getElementById('scen-desc').textContent = s.desc;
+      document.getElementById('scen-sim-badge').textContent = 'Awaiting Prediction';
+      document.getElementById('scen-sim-badge').className = 'text-xs px-2.5 py-0.5 rounded-full bg-sand-200 text-slate-700 font-semibold';
+      document.getElementById('scen-explanation').classList.add('hidden');
+
+      document.getElementById('scen-predictions').innerHTML = s.prompts.map((p, idx) => `
+        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-sand-50 border border-sand-200">
+          <span class="text-xs sm:text-sm font-semibold text-slate-800">${p.label}</span>
+          <select id="scen-pred-${idx}" class="px-3 py-1.5 rounded-lg border border-sand-300 bg-white text-xs font-bold">
+            <option value="Increases">Increases</option>
+            <option value="Decreases">Decreases</option>
+            <option value="Stays the same">Stays the same</option>
+          </select>
+        </div>
+      `).join('');
+
+      renderScenarioBars(s.bars, false);
+    }
+
+    function renderScenarioBars(bars, showAfter) {
+      document.getElementById('scen-bars').innerHTML = bars.map(b => {
+        const val = showAfter ? b.after : b.before;
+        const delta = b.after - b.before;
+        const badge = showAfter
+          ? (delta > 0 ? `<span class="text-emerald-700 font-bold">+${delta}%</span>` : `<span class="text-red-700 font-bold">${delta}%</span>`)
+          : '<span class="text-slate-500">Baseline</span>';
+        return `
+          <div class="space-y-1">
+            <div class="flex justify-between text-xs font-semibold text-slate-800">
+              <span>${b.name}</span>
+              ${badge}
+            </div>
+            <div class="h-3 bg-sand-200 rounded-full overflow-hidden">
+              <div class="h-full ${b.color} rounded-full transition-all duration-700" style="width: ${val}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function runScenarioSimulation() {
+      const s = SCENARIOS[activeScenarioKey];
+      let matches = 0;
+      s.prompts.forEach((p, idx) => {
+        const sel = document.getElementById(`scen-pred-${idx}`);
+        const ok = sel.value === p.ans;
+        if (ok) matches++;
+        sel.className = `px-3 py-1.5 rounded-lg border text-xs font-bold ${
+          ok ? 'border-emerald-500 bg-emerald-50 text-emerald-900' : 'border-amber-500 bg-amber-50 text-amber-900'
+        }`;
+      });
+
+      renderScenarioBars(s.bars, true);
+      document.getElementById('scen-sim-badge').textContent = `Simulated (${matches}/${s.prompts.length} matched)`;
+      document.getElementById('scen-sim-badge').className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold';
+
+      const expEl = document.getElementById('scen-explanation');
+      expEl.classList.remove('hidden');
+      expEl.innerHTML = `<p class="font-bold text-forest-900">Ecological Explanation:</p><p>${s.explanation}</p>`;
+
+      if (!state.scenariosRun.includes(activeScenarioKey)) {
+        state.scenariosRun.push(activeScenarioKey);
+        saveState();
+      }
+    }
+
+    /* -------------------------------------------------------------------
+       8. MISSION 5: CONSERVATION CASE STUDIES
+    ------------------------------------------------------------------- */
+    const CASE_STUDY_QUESTIONS = {
+      cs1: [
+        {
+          id: 'cs1q1',
+          q: '1. Which food chain accurately models energy transfer to smooth-coated otters in a restored Singapore river?',
+          opts: [
+            'Smooth-coated otter → Fish → Aquatic algae',
+            'Aquatic algae → Small fish → Smooth-coated otter',
+            'Mangrove soil → Smooth-coated otter → Fish'
+          ],
+          ans: 1,
+          exp: 'Correct! Energy flows from producers (algae) to primary consumers (fish) to predators (smooth-coated otters).'
+        },
+        {
+          id: 'cs1q2',
+          q: '2. Why does restoring an entire river ecosystem benefit more than just the smooth-coated otter?',
+          opts: [
+            'Because populations are interdependent—clean water supports producers, invertebrates, fish, birds and mammals across the whole food web.',
+            'Because otters are producers that supply energy to fish.',
+            'Because restoring rivers removes all predators.'
+          ],
+          ans: 0,
+          exp: 'Correct! Improving abiotic conditions (water quality) strengthens the entire food web from producers upwards.'
+        }
+      ],
+      cs2: [
+        {
+          id: 'cs2q1',
+          q: 'According to Richards & Friess (2016), what was the single largest driver of mangrove deforestation in Southeast Asia (2000–2012), and why does clearing mangroves disrupt coastal food webs?',
+          opts: [
+            'Aquaculture ponds (~30%); clearing mangroves removes vital producers and nursery habitats for crabs and fish, reducing energy available to predators.',
+            'Tourism (~80%); clearing mangroves only affects terrestrial rainforests.',
+            'Natural tides (~90%); mangrove plants are consumers so food webs are unaffected.'
+          ],
+          ans: 0,
+          exp: 'Correct! Mangrove trees are both primary producers and structural habitats; losing them impacts multiple trophic levels.'
+        }
+      ],
+      cs3: [
+        {
+          id: 'cs3q1',
+          q: 'How do wildlife crossings (such as Eco-Link@BKE) and anti-poaching laws help conserve Sunda pangolin populations and rainforest ecosystems?',
+          opts: [
+            'They reconnect fragmented forest habitats, reduce roadkill, protect a Critically Endangered insectivore and help maintain balanced ant and termite populations.',
+            'They allow pangolins to migrate into mangrove rivers to eat fish.',
+            'They turn pangolins into primary producers.'
+          ],
+          ans: 0,
+          exp: 'Correct! Connecting habitats and protecting endangered consumers preserves both biodiversity and ecological balance.'
+        }
+      ]
+    };
+
+    function renderCaseStudies() {
+      ['cs1', 'cs2', 'cs3'].forEach(key => {
+        const el = document.getElementById(`${key}-questions`);
+        el.innerHTML = CASE_STUDY_QUESTIONS[key].map(q => `
+          <div class="p-4 rounded-2xl bg-sand-50 border border-sand-200 space-y-2.5">
+            <p class="font-semibold text-sm text-slate-900">${q.q}</p>
+            <div class="space-y-2">
+              ${q.opts.map((o, idx) => `
+                <button onclick="answerCaseStudy('${key}', '${q.id}', ${idx})" class="w-full text-left p-3 rounded-xl bg-white hover:bg-forest-50 border border-sand-200 text-xs sm:text-sm text-slate-800 transition">${o}</button>
+              `).join('')}
+            </div>
+            <div id="fb-${q.id}" class="hidden text-xs font-semibold p-2.5 rounded-lg"></div>
+          </div>
+        `).join('');
+      });
+    }
+
+    function answerCaseStudy(key, qid, idx) {
+      const q = CASE_STUDY_QUESTIONS[key].find(x => x.id === qid);
+      const fb = document.getElementById(`fb-${qid}`);
+      fb.classList.remove('hidden');
+      if (idx === q.ans) {
+        fb.textContent = q.exp;
+        fb.className = 'text-xs font-semibold p-2.5 rounded-lg bg-emerald-50 text-emerald-900 border border-emerald-200';
+        state.m5Answers[qid] = true;
+        saveState();
+      } else {
+        fb.textContent = 'Re-read the documented evidence above and try again.';
+        fb.className = 'text-xs font-semibold p-2.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200';
+      }
+    }
+
+    /* -------------------------------------------------------------------
+       9. MISSION 6: FINAL ECOLOGY CHALLENGE (14 QUESTIONS — 4.1, 4.6, 4.7)
+    ------------------------------------------------------------------- */
+    const FINAL_QUIZ = [
+      { id: 1, syl: '4.1', q: 'Which term describes all the Sunda pangolins living in Bukit Timah Nature Reserve at the same time?', opts: ['Habitat', 'Population', 'Community', 'Ecosystem'], ans: 1, exp: 'A population is all organisms of one species living in a particular area.' },
+      { id: 2, syl: '4.1', q: 'All the mangrove trees, fiddler crabs, mudskippers, fish and otters living together at Sungei Buloh make up a:', opts: ['Population', 'Habitat', 'Community', 'Trophic level'], ans: 2, exp: 'All populations of different species living and interacting in an area form a community.' },
+      { id: 3, syl: '4.1', q: 'What must be included alongside a community to describe an entire ecosystem?', opts: ['Only top predators', 'Abiotic (non-living) environmental factors such as water, light and temperature', 'Only producers', 'Only decomposers'], ans: 1, exp: 'An ecosystem is a community of organisms interacting with each other and their abiotic environment.' },
+      { id: 4, syl: '4.1', q: 'A seagrass bed on the seabed near Sisters\' Islands where juvenile reef fish shelter is best described as their:', opts: ['Habitat', 'Population', 'Food chain', 'Decomposer'], ans: 0, exp: 'A habitat is the place where an organism lives.' },
+      { id: 5, syl: '4.6', q: 'How do producers such as mangrove trees and aquatic algae obtain their organic substances?', opts: ['By feeding on primary consumers', 'By decomposing dead animals', 'By photosynthesis using light energy', 'By absorbing fish directly'], ans: 2, exp: 'Producers make their own organic substances, usually via photosynthesis.' },
+      { id: 6, syl: '4.6', q: 'In the simplified food chain: Native rainforest trees → Termites → Sunda pangolin, what is the trophic level of the Sunda pangolin?', opts: ['Producer', 'Primary consumer', 'Secondary consumer', 'Tertiary consumer'], ans: 2, exp: 'Trees = producer; Termites = primary consumer; Sunda pangolin = secondary consumer.' },
+      { id: 7, syl: '4.6', q: 'In the simplified chain: Aquatic algae → Small fish → Larger predatory fish → Smooth-coated otter, what is the smooth-coated otter?', opts: ['Primary consumer', 'Secondary consumer', 'Tertiary consumer', 'Decomposer'], ans: 2, exp: 'Algae (producer) → Small fish (primary) → Predatory fish (secondary) → Otter (tertiary consumer).' },
+      { id: 8, syl: '4.6', q: 'Why can the same species (such as a smooth-coated otter) occupy different trophic levels in different food chains?', opts: ['Because its trophic level depends on what it eats in that food chain', 'Because otters can photosynthesise in summer', 'Because trophic levels are assigned randomly', 'Because otters are decomposers'], ans: 0, exp: 'An organism\'s trophic level depends strictly on what it eats (e.g. herbivorous fish vs predatory fish).' },
+      { id: 9, syl: '4.6', q: 'Which statement about decomposers (bacteria and fungi) is scientifically correct?', opts: ['They only act on apex predators at the end of a food chain', 'They break down dead organic matter and waste from all trophic levels', 'They are primary consumers that only eat live leaves', 'They prevent mineral ions from returning to the soil'], ans: 1, exp: 'Decomposers break down dead organisms and waste from every trophic level, recycling mineral ions.' },
+      { id: 10, syl: '4.7', q: 'What do the arrows in a food chain or food web represent?', opts: ['Which animal is larger', 'The direction of energy transfer (from organism eaten to organism eating)', 'The direction animals migrate', 'The flow of water in a river'], ans: 1, exp: 'Arrows always show the direction of energy transfer—from the organism being eaten towards the consumer.' },
+      { id: 11, syl: '4.7', q: 'Which food chain has arrows pointing in the CORRECT direction?', opts: ['Smooth-coated otter → Fish → Algae', 'Fish → Smooth-coated otter → Algae', 'Algae → Fish → Smooth-coated otter', 'Algae ← Fish ← Smooth-coated otter'], ans: 2, exp: 'Energy passes from Algae (producer) → Fish (primary consumer) → Smooth-coated otter (secondary consumer).' },
+      { id: 12, syl: '4.7', q: 'How does a food web differ from a food chain?', opts: ['A food web shows multiple interconnected food chains in an ecosystem', 'A food web does not include producers', 'A food web only includes aquatic animals', 'A food web has arrows pointing backwards'], ans: 0, exp: 'A food web connects overlapping food chains, showing that most organisms have multiple feeding links.' },
+      { id: 13, syl: '4.7', q: 'If severe pollution sharply reduces fish populations in a Singapore reservoir, what is the most likely immediate effect on smooth-coated otters?', opts: ['Their population will rapidly increase', 'They will have less food available, so their population may decline or relocate', 'They will start photosynthesising', 'They will switch to eating mangrove trees'], ans: 1, exp: 'Because fish are a primary food source for otters, a drop in fish reduces available energy for the otter population.' },
+      { id: 14, syl: '4.7', q: 'Unfamiliar Habitat Application: In a coral reef food chain (Algae → Sea urchins → Triggerfish → Reef shark), if overfishing removes most triggerfish, what is likely to happen first to the sea urchin population?', opts: ['Sea urchins will increase due to reduced predation', 'Sea urchins will immediately go extinct', 'Algae will turn into sharks', 'Reef sharks will become producers'], ans: 0, exp: 'With fewer triggerfish preying on them, sea urchin populations are likely to increase (which may then increase grazing on algae).' }
+    ];
+
+    function renderFinalQuiz() {
+      const container = document.getElementById('quiz-container');
+      container.innerHTML = FINAL_QUIZ.map((q, i) => {
+        const chosen = state.quizAnswers[q.id];
+        return `
+          <div class="bg-white rounded-2xl p-5 shadow-sm border border-sand-200 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-forest-800 bg-forest-50 px-2.5 py-0.5 rounded-md border border-forest-200">Question ${i + 1} of ${FINAL_QUIZ.length}</span>
+              <span class="text-[11px] font-bold text-mangrove-700">Syllabus ${q.syl}</span>
+            </div>
+            <p class="font-semibold text-sm sm:text-base text-slate-900">${q.q}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${q.opts.map((opt, idx) => {
+                let cls = 'bg-sand-50 hover:bg-forest-50 border-sand-200 text-slate-800';
+                if (chosen !== undefined) {
+                  if (idx === q.ans) cls = 'bg-emerald-50 border-emerald-500 text-emerald-950 font-bold';
+                  else if (idx === chosen && chosen !== q.ans) cls = 'bg-red-50 border-red-400 text-red-900';
+                  else cls = 'bg-sand-50 border-sand-200 text-slate-400';
+                }
+                return `
+                  <button onclick="answerFinalQuiz(${q.id}, ${idx})" ${chosen !== undefined ? 'disabled' : ''}
+                    class="p-3 rounded-xl border text-left text-xs sm:text-sm transition ${cls}">
+                    ${opt}
+                  </button>
+                `;
+              }).join('')}
+            </div>
+            ${chosen !== undefined ? `
+              <div class="text-xs p-3 rounded-xl ${chosen === q.ans ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-amber-50 text-amber-900 border border-amber-200'}">
+                <strong>${chosen === q.ans ? 'Correct!' : 'Review:'}</strong> ${q.exp}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const answeredCount = Object.keys(state.quizAnswers).length;
+      document.getElementById('m6-counter-badge').textContent = `${answeredCount} / ${FINAL_QUIZ.length} Answered`;
+      if (state.quizFinished) showFinalResults();
+    }
+
+    function answerFinalQuiz(qId, idx) {
+      if (state.quizAnswers[qId] !== undefined) return;
+      state.quizAnswers[qId] = idx;
+      saveState();
+      renderFinalQuiz();
+    }
+
+    function finishAssessment() {
+      state.quizFinished = true;
+      saveState();
+      showFinalResults();
+      document.getElementById('quiz-results-panel').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function showFinalResults() {
+      const panel = document.getElementById('quiz-results-panel');
+      panel.classList.remove('hidden');
+
+      let totalCorrect = 0;
+      const bySyl = { '4.1': { c: 0, t: 0 }, '4.6': { c: 0, t: 0 }, '4.7': { c: 0, t: 0 } };
+      FINAL_QUIZ.forEach(q => {
+        bySyl[q.syl].t++;
+        if (state.quizAnswers[q.id] === q.ans) {
+          totalCorrect++;
+          bySyl[q.syl].c++;
+        }
+      });
+
+      const pct = Math.round((totalCorrect / FINAL_QUIZ.length) * 100);
+      document.getElementById('final-score-big').textContent = `${totalCorrect} / ${FINAL_QUIZ.length}`;
+      document.getElementById('final-percent-big').textContent = `${pct}%`;
+
+      const labels = { '4.1': 'Populations, Communities & Ecosystems', '4.6': 'Trophic Levels & Decomposers', '4.7': 'Food Chains, Webs & Disruption' };
+      const weakAreas = [];
+
+      document.getElementById('syllabus-breakdown').innerHTML = Object.keys(bySyl).map(syl => {
+        const { c, t } = bySyl[syl];
+        const p = Math.round((c / t) * 100);
+        if (p < 75) weakAreas.push(`Syllabus ${syl} (${labels[syl]})`);
+        return `
+          <div class="bg-white/10 rounded-2xl p-4 border border-white/15">
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-xs font-bold uppercase text-amber-300">Syllabus ${syl}</span>
+              <span class="text-sm font-extrabold">${c}/${t} (${p}%)</span>
+            </div>
+            <p class="text-xs text-sand-200 mb-2">${labels[syl]}</p>
+            <div class="h-2 bg-forest-950 rounded-full overflow-hidden">
+              <div class="h-full ${p >= 75 ? 'bg-emerald-400' : 'bg-amber-400'} rounded-full" style="width:${p}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('revision-advice').innerHTML = weakAreas.length
+        ? `<strong>Recommended Revision Focus:</strong> Revisit <em>${weakAreas.join(', ')}</em> using the mission activities and Field Glossary before retrying the challenge.`
+        : `<strong>Outstanding Ecology Mastery!</strong> You achieved strong understanding across all three Edexcel IGCSE Biology syllabus points (4.1, 4.6 and 4.7).`;
+    }
+
+    function retryFinalAssessment() {
+      state.quizAnswers = {};
+      state.quizFinished = false;
+      document.getElementById('quiz-results-panel').classList.add('hidden');
+      saveState();
+      renderFinalQuiz();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* -------------------------------------------------------------------
+       10. INITIALISATION
+    ------------------------------------------------------------------- */
+    function initAllMissions() {
+      selectHabitat('mangrove');
+      renderM1Classification();
+      renderM1Misconceptions();
+      switchTrophicModel('aquatic');
+      renderM2Quizzes();
+      switchFoodWeb('mangrove');
+      renderM3Analysis();
+      selectScenario('A');
+      renderCaseStudies();
+      renderFinalQuiz();
+      renderGlossary();
+      updateProgressUI();
+      navigateTo(state.currentMission || 0);
+    }
+
+    window.addEventListener('DOMContentLoaded', initAllMissions);
+  </script>
+</body>
+</html>
