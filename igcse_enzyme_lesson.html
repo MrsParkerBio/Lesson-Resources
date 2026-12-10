@@ -34,19 +34,11 @@
   </script>
   <style>
     /* Base design system styles */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
     body {
       background-color: #F8FAFA;
       color: #123B4A;
       font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      scroll-behavior: smooth;
     }
 
     /* Custom Scrollbar for horizontal tabs on mobile */
@@ -136,4 +128,2985 @@
       animation: gentleFloat 2.8s ease-in-out infinite;
     }
 
-    /* Catalyst Scissor Pop Animation for Task 5.1
+    /* Catalyst Scissor Pop Animation for Task 5.1 */
+    @keyframes popBounce {
+      0% { transform: scale(0.9); }
+      50% { transform: scale(1.14); }
+      100% { transform: scale(1); }
+    }
+    .catalyst-pop {
+      animation: popBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-nexusBlue/20 selection:text-nexusNavy">
+
+  <!-- STICKY TOP HEADER & PROGRESS DASHBOARD -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-nexusBorder shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Brand & Title -->
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-nexusTeal flex items-center justify-center text-white font-bold shadow-sm shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+              </svg>
+            </div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-nexusTeal bg-nexusBlue/10 px-2 py-0.5 rounded-md">Edexcel IGCSE Biology • 2.10–2.13, 2.29, 2.31</span>
+              <h1 class="text-base sm:text-lg font-extrabold text-nexusNavy leading-tight mt-0.5">Enzymes & Digestion Interactive Companion</h1>
+            </div>
+          </div>
+
+          <!-- Mobile Download Button -->
+          <button onclick="downloadLessonFile()" title="Save standalone HTML file" class="md:hidden p-2 rounded-lg border border-nexusBorder text-nexusTeal hover:bg-nexusBg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Mastery Progress & Download -->
+        <div class="flex items-center gap-3 sm:gap-4">
+          <div class="flex-1 md:w-56">
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-nexusGrey">Worksheet Readiness</span>
+              <span id="progressText" class="text-nexusTeal font-bold">0% (0 / 15 Checks)</span>
+            </div>
+            <div class="w-full h-2.5 bg-nexusBg rounded-full overflow-hidden border border-nexusBorder">
+              <div id="progressBar" class="h-full bg-nexusBlue transition-all duration-500 rounded-full" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <div class="px-3 py-1.5 rounded-lg bg-nexusNavy text-white text-xs font-bold flex items-center gap-1.5 shrink-0 shadow-sm">
+            <span class="w-2 h-2 rounded-full bg-nexusGreen inline-block"></span>
+            <span id="xpCounter">0 XP</span>
+          </div>
+
+          <button onclick="downloadLessonFile()" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-nexusBorder bg-white hover:bg-nexusBg text-xs font-semibold text-nexusNavy transition shadow-sm shrink-0">
+            <svg class="w-4 h-4 text-nexusBlue" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+            </svg>
+            Download HTML
+          </button>
+        </div>
+      </div>
+
+      <!-- Clickable Module Navigation Tabs -->
+      <nav aria-label="Lesson Modules" class="mt-3 pt-2 border-t border-nexusBorder/70 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="switchModule(0)" id="navTab-0" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold tab-transition bg-nexusTeal text-white shadow-sm flex items-center gap-1.5">
+          <span>1. Lock & Key</span>
+          <span id="badge-0" class="w-2 h-2 rounded-full bg-white/40"></span>
+        </button>
+        <button onclick="switchModule(1)" id="navTab-1" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold tab-transition bg-nexusBg text-nexusGrey hover:text-nexusNavy border border-nexusBorder flex items-center gap-1.5">
+          <span>2. Temperature</span>
+          <span id="badge-1" class="w-2 h-2 rounded-full bg-nexusBorder"></span>
+        </button>
+        <button onclick="switchModule(2)" id="navTab-2" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold tab-transition bg-nexusBg text-nexusGrey hover:text-nexusNavy border border-nexusBorder flex items-center gap-1.5">
+          <span>3. Core Practical</span>
+          <span id="badge-2" class="w-2 h-2 rounded-full bg-nexusBorder"></span>
+        </button>
+        <button onclick="switchModule(3)" id="navTab-3" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold tab-transition bg-nexusBg text-nexusGrey hover:text-nexusNavy border border-nexusBorder flex items-center gap-1.5">
+          <span>4. pH & Stomach</span>
+          <span id="badge-3" class="w-2 h-2 rounded-full bg-nexusBorder"></span>
+        </button>
+        <button onclick="switchModule(4)" id="navTab-4" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold tab-transition bg-nexusBg text-nexusGrey hover:text-nexusNavy border border-nexusBorder flex items-center gap-1.5">
+          <span>5. Digestive Enzymes</span>
+          <span id="badge-4" class="w-2 h-2 rounded-full bg-nexusBorder"></span>
+        </button>
+        <button onclick="switchModule(5)" id="navTab-5" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold tab-transition bg-nexusBg text-nexusGrey hover:text-nexusNavy border border-nexusBorder flex items-center gap-1.5">
+          <span>6. Role of Bile</span>
+          <span id="badge-5" class="w-2 h-2 rounded-full bg-nexusBorder"></span>
+        </button>
+        <button onclick="switchModule(6)" id="navTab-6" class="nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold tab-transition bg-nexusBg text-nexusGrey hover:text-nexusNavy border border-nexusBorder flex items-center gap-1.5">
+          <span>★ Readiness Summary</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ========================================== -->
+    <!-- MODULE 1: LOCK & KEY (SPEC 2.10)           -->
+    <!-- ========================================== -->
+    <section id="module-0" class="module-panel space-y-6">
+      <!-- Teacher Guidance Card -->
+      <div class="bg-white rounded-xl border border-nexusBorder p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-nexusBorder">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-nexusBlue">Module 1 • Specification 2.10</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-nexusNavy mt-0.5">Biological Catalysts & Lock-and-Key Action</h2>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-nexusTeal bg-nexusBg px-3 py-1.5 rounded-lg border border-nexusBorder self-start sm:self-auto">
+            <span>👩‍🏫 Teacher Guidance</span>
+          </span>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
+          <div class="lg:col-span-2 space-y-3 text-sm sm:text-base text-nexusNavy leading-relaxed">
+            <p>
+              Welcome! Before tackling your <strong>Enzyme Revision Mat</strong>, let's build a rock-solid mental model of how enzymes work. Inside every living cell, hundreds of chemical reactions happen every second—collectively called <strong>metabolic reactions</strong>. Without help, these reactions would be far too slow to keep us alive.
+            </p>
+            <p>
+              <strong>Enzymes</strong> are <strong>proteins</strong> folded into precise 3D shapes that act as <strong>biological catalysts</strong>: they <em>speed up</em> the rate of metabolic reactions without being used up or permanently changed themselves.
+            </p>
+            <ul class="space-y-2 text-sm bg-nexusBg p-4 rounded-xl border border-nexusBorder">
+              <li class="flex items-start gap-2">
+                <span class="text-nexusBlue font-bold">1.</span>
+                <span><strong>Specificity (Good vs. Bad Substrate):</strong> Every enzyme has a uniquely shaped cleft called the <strong>active site</strong>. Only a substrate with a <strong>complementary shape</strong> fits into the active site—like a specific key fitting into a single lock.</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-nexusBlue font-bold">2.</span>
+                <span><strong>Enzyme–Substrate Complex:</strong> When the complementary substrate collides and binds with the active site, it temporarily forms an <strong>enzyme–substrate complex</strong>, lowering the energy needed for bonds to break (or join).</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="text-nexusBlue font-bold">3.</span>
+                <span><strong>Reusable Catalyst:</strong> Once the <strong>products</strong> are released, the enzyme's active site is completely unchanged and ready to catalyse another reaction immediately.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Good vs Bad Substrate Mini Interactive Card -->
+          <div class="bg-nexusBg rounded-xl border border-nexusBorder p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-nexusNavy">Test Substrate Specificity</h3>
+              <span class="text-[11px] font-semibold text-nexusGrey">Click a substrate</span>
+            </div>
+            <svg viewBox="0 0 260 145" class="w-full h-36 bg-white rounded-lg border border-nexusBorder">
+              <!-- Enzyme Body with Triangular + Semicircular Active Site -->
+              <path d="M 35,95 L 35,125 Q 35,135 45,135 L 215,135 Q 225,135 225,125 L 225,95 L 175,95 L 155,118 L 130,95 A 18,18 0 0 1 94,95 Z" fill="#17657A" />
+              <text x="130" y="130" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">ENZYME (Active Site)</text>
+
+              <!-- Dynamic Substrate Piece -->
+              <g id="specTestPiece" transform="translate(0, 0)" style="transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);">
+                <!-- Default Complementary Shape -->
+                <path id="specShapeGood" d="M 94,45 A 18,18 0 0 0 130,45 L 155,68 L 175,45 L 175,22 Q 175,15 165,15 L 104,15 Q 94,15 94,22 Z" fill="#00AFD7" />
+                <!-- Non-complementary Bad Shape (hidden initially) -->
+                <rect id="specShapeBad" x="96" y="18" width="76" height="42" rx="6" fill="#E76F51" class="hidden" />
+              </g>
+            </svg>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="testSpecificity('good')" class="px-2.5 py-2 rounded-lg text-xs font-bold bg-nexusBlue text-white hover:bg-nexusTeal transition shadow-sm">
+                Try Complementary
+              </button>
+              <button onclick="testSpecificity('bad')" class="px-2.5 py-2 rounded-lg text-xs font-bold bg-white text-nexusNavy border border-nexusBorder hover:bg-nexusCoral/10 transition">
+                Try Wrong Shape
+              </button>
+            </div>
+            <p id="specificityFeedback" class="text-xs text-nexusGrey leading-snug">
+              Click above to test why an enzyme only catalyses <strong>one specific reaction</strong>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 3-Stage SVG Lock-and-Key Animation & Click-to-Label Challenge -->
+      <div class="bg-white rounded-xl border border-nexusBorder p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-lg font-bold text-nexusNavy">Interactive 3-Stage Reaction & Diagram Labelling</h3>
+            <p class="text-xs sm:text-sm text-nexusGrey">
+              Step 1: Watch the 3-stage catalytic cycle. Step 2: Select a keyword chip below and click its matching numbered box (1–6) on the diagram!
+            </p>
+          </div>
+          <button onclick="playLockKeyAnimation()" id="animBtn" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-nexusBlue hover:bg-nexusTeal text-white text-xs sm:text-sm font-bold transition shadow-sm self-start md:self-auto shrink-0">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+            <span>Run Reaction Animation</span>
+          </button>
+        </div>
+
+        <!-- 3-Stage SVG Diagram -->
+        <div class="bg-nexusBg rounded-xl border border-nexusBorder p-3 sm:p-4 overflow-x-auto">
+          <svg id="lockKeySvg" viewBox="0 0 820 260" class="w-full min-w-[640px] h-auto select-none">
+            <!-- Stage Headers -->
+            <text x="135" y="24" text-anchor="middle" fill="#123B4A" font-size="13" font-weight="700">Stage 1: Before Reaction</text>
+            <text x="415" y="24" text-anchor="middle" fill="#123B4A" font-size="13" font-weight="700">Stage 2: During Reaction</text>
+            <text x="690" y="24" text-anchor="middle" fill="#123B4A" font-size="13" font-weight="700">Stage 3: After Reaction</text>
+
+            <!-- Arrows between stages -->
+            <g stroke="#60747A" stroke-width="2.5" fill="none">
+              <line x1="252" y1="138" x2="298" y2="138" />
+              <polyline points="290,131 299,138 290,145" />
+              <line x1="532" y1="138" x2="578" y2="138" />
+              <polyline points="570,131 579,138 570,145" />
+            </g>
+
+            <!-- STAGE 1: Enzyme + Active Site + Approaching Substrate -->
+            <g id="stage1Group">
+              <!-- Substrate -->
+              <g id="animStage1Sub" style="transition: transform 0.6s ease;">
+                <path d="M 85,55 L 185,55 L 185,82 L 155,106 L 135,84 L 112,106 L 85,82 Z" fill="#00AFD7" stroke="#123B4A" stroke-width="1.5"/>
+              </g>
+              <!-- Enzyme 1 -->
+              <path d="M 65,128 L 85,128 L 112,152 L 135,130 L 155,152 L 185,128 L 205,128 Q 215,128 215,138 L 215,195 Q 215,208 202,208 L 68,208 Q 55,208 55,195 L 55,138 Q 55,128 65,128 Z" fill="#17657A" />
+              <!-- Leader lines for Stage 1 -->
+              <!-- Box 1: Substrate -->
+              <line x1="85" y1="68" x2="48" y2="68" stroke="#123B4A" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <circle cx="85" cy="68" r="3.5" fill="#123B4A"/>
+              <!-- Box 2: Active Site -->
+              <line x1="135" y1="136" x2="228" y2="106" stroke="#123B4A" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <circle cx="135" cy="136" r="3.5" fill="#F4B942"/>
+              <!-- Box 3: Enzyme (start) -->
+              <line x1="135" y1="208" x2="135" y2="228" stroke="#123B4A" stroke-width="1.5"/>
+            </g>
+
+            <!-- STAGE 2: Enzyme-Substrate Complex -->
+            <g id="stage2Group">
+              <!-- Bound Substrate -->
+              <path id="animStage2Sub" d="M 365,102 L 465,102 L 465,128 L 435,152 L 415,130 L 392,152 L 365,128 Z" fill="#00AFD7" stroke="#123B4A" stroke-width="1.5" style="transition: opacity 0.4s ease;"/>
+              <!-- Enzyme 2 -->
+              <path d="M 345,128 L 365,128 L 392,152 L 415,130 L 435,152 L 465,128 L 485,128 Q 495,128 495,138 L 495,195 Q 495,208 482,208 L 348,208 Q 335,208 335,195 L 335,138 Q 335,128 345,128 Z" fill="#17657A" />
+              <!-- Glow ring when active -->
+              <rect id="stage2Highlight" x="330" y="96" width="170" height="118" rx="14" fill="none" stroke="#C4D600" stroke-width="3" opacity="0" style="transition: opacity 0.3s ease;" />
+              <!-- Box 4: Enzyme-substrate complex -->
+              <line x1="415" y1="208" x2="415" y2="228" stroke="#123B4A" stroke-width="1.5"/>
+            </g>
+
+            <!-- STAGE 3: Unchanged Enzyme + 2 Released Products -->
+            <g id="stage3Group">
+              <!-- Released Product Left & Right -->
+              <g id="animStage3Prod" style="transition: transform 0.6s ease;">
+                <path d="M 632,52 L 680,52 L 680,88 L 659,106 L 632,82 Z" fill="#C4D600" stroke="#123B4A" stroke-width="1.5"/>
+                <path d="M 700,52 L 748,52 L 748,82 L 720,106 L 700,88 Z" fill="#F4B942" stroke="#123B4A" stroke-width="1.5"/>
+              </g>
+              <!-- Enzyme 3 (Unchanged) -->
+              <path d="M 620,128 L 640,128 L 667,152 L 690,130 L 710,152 L 740,128 L 760,128 Q 770,128 770,138 L 770,195 Q 770,208 757,208 L 623,208 Q 610,208 610,195 L 610,138 Q 610,128 620,128 Z" fill="#17657A" />
+              <!-- Box 5: Products -->
+              <line x1="748" y1="68" x2="778" y2="68" stroke="#123B4A" stroke-width="1.5" stroke-dasharray="3,2"/>
+              <!-- Box 6: Enzyme (end) -->
+              <line x1="690" y1="208" x2="690" y2="228" stroke="#123B4A" stroke-width="1.5"/>
+            </g>
+
+            <!-- Number Badges on Diagram -->
+            <g font-size="12" font-weight="800" text-anchor="middle">
+              <circle cx="34" cy="68" r="13" fill="#00AFD7"/><text x="34" y="72" fill="#FFFFFF">1</text>
+              <circle cx="240" cy="102" r="13" fill="#F4B942"/><text x="240" y="106" fill="#123B4A">2</text>
+              <circle cx="135" cy="241" r="13" fill="#17657A"/><text x="135" y="245" fill="#FFFFFF">3</text>
+              <circle cx="415" cy="241" r="13" fill="#17657A"/><text x="415" y="245" fill="#FFFFFF">4</text>
+              <circle cx="792" cy="68" r="13" fill="#C4D600"/><text x="792" y="72" fill="#123B4A">5</text>
+              <circle cx="690" cy="241" r="13" fill="#17657A"/><text x="690" y="245" fill="#FFFFFF">6</text>
+            </g>
+          </svg>
+        </div>
+
+        <!-- Animation Status Caption -->
+        <div id="animCaption" class="text-xs sm:text-sm font-medium text-nexusTeal bg-nexusBlue/10 border border-nexusBlue/30 rounded-lg px-3.5 py-2">
+          💡 Tip: Click <strong>"Run Reaction Animation"</strong> to watch the substrate bind to the active site and split into products while the enzyme stays unchanged.
+        </div>
+
+        <!-- Word Bank & Numbered Label Slots -->
+        <div class="space-y-4 pt-2">
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-nexusGrey">Keyword Bank (Click a keyword, then click a numbered slot 1–6)</span>
+              <button onclick="resetLabels()" class="text-xs font-semibold text-nexusTeal hover:underline">Reset Labels</button>
+            </div>
+            <div id="wordBank" class="flex flex-wrap gap-2">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- 6 Numbered Drop Slots -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="labelSlotsContainer">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button onclick="checkDiagramLabels()" class="px-5 py-2.5 rounded-lg bg-nexusTeal hover:bg-nexusNavy text-white text-sm font-bold transition shadow-sm">
+              Check Diagram Labels
+            </button>
+            <div id="labelFeedback" class="text-sm font-semibold"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Formative Check MCQs (Module 1) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- MCQ 1.1 -->
+        <div class="bg-white rounded-xl border border-nexusBorder p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-nexusBlue uppercase">Quick Check 1.1 • Worksheet Question</span>
+            <h4 class="text-base font-bold text-nexusNavy mt-1">What type of biological molecule are all enzymes made of?</h4>
+            <div class="mt-3 space-y-2" id="mcq-m1q1">
+              <button onclick="answerMCQ('m1q1', 'A', false, 'Carbohydrates (like starch and glucose) can be substrates or products, not enzymes.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">A. Carbohydrates</button>
+              <button onclick="answerMCQ('m1q1', 'B', false, 'DNA carries the genetic code instructing the cell how to assemble amino acids, but enzymes themselves are not made of DNA.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">B. DNA</button>
+              <button onclick="answerMCQ('m1q1', 'C', false, 'Fats (lipids) store energy and form cell membranes, whereas enzymes are folded chains of amino acids.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">C. Fats (lipids)</button>
+              <button onclick="answerMCQ('m1q1', 'D', true, 'Spot on! All enzymes are proteins made of long chains of amino acids folded into a specific 3D shape with a unique active site.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">D. Proteins</button>
+            </div>
+          </div>
+          <div id="feedback-m1q1" class="mt-3 hidden text-xs sm:text-sm p-3 rounded-lg"></div>
+        </div>
+
+        <!-- MCQ 1.2 -->
+        <div class="bg-white rounded-xl border border-nexusBorder p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-nexusBlue uppercase">Quick Check 1.2 • Catalytic Action</span>
+            <h4 class="text-base font-bold text-nexusNavy mt-1">Why is only a tiny amount of enzyme needed to catalyse the breakdown of thousands of substrate molecules?</h4>
+            <div class="mt-3 space-y-2" id="mcq-m1q2">
+              <button onclick="answerMCQ('m1q2', 'A', false, 'An active site only fits its one specific complementary substrate, not any substrate.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">A. One active site can change shape to fit any substrate in the body.</button>
+              <button onclick="answerMCQ('m1q2', 'B', true, 'Correct! Because enzymes are biological catalysts, their active site is unchanged after releasing products, so each enzyme molecule is reused over and over.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">B. The enzyme is unchanged at the end of the reaction and can be reused repeatedly.</button>
+              <button onclick="answerMCQ('m1q2', 'C', false, 'Enzymes are protein molecules—they cannot divide or reproduce like living cells!')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">C. Enzymes reproduce rapidly during metabolic reactions.</button>
+              <button onclick="answerMCQ('m1q2', 'D', false, 'Enzymes are never converted into products; the substrate is converted into products.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">D. The enzyme turns into extra product molecules.</button>
+            </div>
+          </div>
+          <div id="feedback-m1q2" class="mt-3 hidden text-xs sm:text-sm p-3 rounded-lg"></div>
+        </div>
+      </div>
+
+      <!-- Next Module Footer -->
+      <div class="flex justify-end">
+        <button onclick="switchModule(1)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-nexusBlue hover:bg-nexusTeal text-white font-bold text-sm shadow-sm transition">
+          <span>Continue to Module 2: Temperature & Denaturation</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- MODULE 2: TEMPERATURE (SPEC 2.11)          -->
+    <!-- ========================================== -->
+    <section id="module-1" class="module-panel hidden space-y-6">
+      <div class="bg-white rounded-xl border border-nexusBorder p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-nexusBorder">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-nexusBlue">Module 2 • Specification 2.11</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-nexusNavy mt-0.5">Temperature, Kinetic Energy & Denaturation</h2>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-nexusTeal bg-nexusBg px-3 py-1.5 rounded-lg border border-nexusBorder self-start sm:self-auto">
+            <span>🌡️ Interactive Simulator</span>
+          </span>
+        </div>
+
+        <p class="text-sm sm:text-base text-nexusNavy leading-relaxed">
+          Drag the temperature slider below from <strong>0°C to 70°C</strong>. Watch what happens to the <strong>kinetic energy</strong> (movement speed and collision frequency) in the molecular chamber, the 3D shape of the enzyme's <strong>active site</strong>, and the position on the <strong>asymmetric rate curve</strong>.
+        </p>
+
+        <!-- Amber Misconception Alert -->
+        <div class="rounded-xl bg-nexusAmber/15 border-l-4 border-nexusAmber p-4 flex items-start gap-3">
+          <span class="text-lg leading-none mt-0.5">⚠️</span>
+          <div class="text-xs sm:text-sm text-nexusNavy leading-relaxed">
+            <strong class="font-extrabold">IGCSE Exam Trap Alert — Enzymes NEVER "Die"!</strong>
+            Never write that high temperatures "kill" an enzyme. Enzymes are <strong>non-living protein molecules</strong>, so they cannot die. Instead, write: <em>"High temperatures break the bonds holding the enzyme's 3D shape together. The <strong>active site changes shape permanently</strong> so the substrate can no longer fit—the enzyme is <strong>denatured</strong>."</em>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Temperature Simulator & Live Graph -->
+      <div class="bg-white rounded-xl border border-nexusBorder p-5 sm:p-6 shadow-sm space-y-5">
+        <!-- Slider Control Bar -->
+        <div class="bg-nexusBg p-4 rounded-xl border border-nexusBorder flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex-1 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="tempSlider" class="text-sm font-bold text-nexusNavy">Reaction Temperature:</label>
+              <span id="tempReadout" class="text-lg font-extrabold text-nexusBlue">37°C (Optimum)</span>
+            </div>
+            <input id="tempSlider" type="range" min="0" max="70" value="37" step="1" class="w-full" oninput="updateTempSim(this.value)" />
+            <div class="flex justify-between text-[11px] font-semibold text-nexusGrey">
+              <span>0°C (Ice)</span>
+              <span>20°C (Room)</span>
+              <span class="text-nexusTeal font-bold">37°C (Human Body)</span>
+              <span>50°C (Denaturing)</span>
+              <span>70°C</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="px-3.5 py-2 rounded-lg bg-white border border-nexusBorder text-center min-w-[108px]">
+              <div class="text-[11px] font-semibold text-nexusGrey uppercase">Reaction Rate</div>
+              <div id="rateReadout" class="text-base font-extrabold text-nexusNavy">100%</div>
+            </div>
+            <div class="px-3.5 py-2 rounded-lg bg-white border border-nexusBorder text-center min-w-[130px]">
+              <div class="text-[11px] font-semibold text-nexusGrey uppercase">Active Site State</div>
+              <div id="stateReadout" class="text-xs font-extrabold text-nexusTeal mt-0.5">Intact & Optimal</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dual Visualiser: Molecular Chamber Canvas + Asymmetric Rate Curve SVG -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Left: Molecular Collision & Active Site Chamber -->
+          <div class="rounded-xl border border-nexusBorder bg-nexusBg p-4 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-nexusNavy">Molecular Collision Chamber</h4>
+              <span class="text-[11px] font-semibold text-nexusGrey">Blue = Substrates • Teal = Enzymes</span>
+            </div>
+            <div class="relative w-full h-56 bg-white rounded-lg border border-nexusBorder overflow-hidden">
+              <canvas id="tempCanvas" class="w-full h-full block"></canvas>
+            </div>
+            <div id="tempExplanationBox" class="text-xs sm:text-sm text-nexusNavy bg-white p-3 rounded-lg border border-nexusBorder leading-relaxed">
+              <!-- Dynamic scientific explanation injected by JS -->
+            </div>
+          </div>
+
+          <!-- Right: Live Rate vs Temperature Graph -->
+          <div class="rounded-xl border border-nexusBorder bg-nexusBg p-4 flex flex-col justify-between space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-nexusNavy">Rate of Reaction vs. Temperature</h4>
+              <span class="text-[11px] font-semibold text-nexusTeal">Notice the asymmetric shape!</span>
+            </div>
+            <div class="bg-white rounded-lg border border-nexusBorder p-2">
+              <svg id="tempGraphSvg" viewBox="0 0 380 225" class="w-full h-56">
+                <!-- Grid lines -->
+                <g stroke="#EBF1F2" stroke-width="1">
+                  <line x1="48" y1="30" x2="355" y2="30" />
+                  <line x1="48" y1="70" x2="355" y2="70" />
+                  <line x1="48" y1="110" x2="355" y2="110" />
+                  <line x1="48" y1="150" x2="355" y2="150" />
+                </g>
+                <!-- Axes -->
+                <line x1="48" y1="20" x2="48" y2="185" stroke="#123B4A" stroke-width="2" />
+                <line x1="48" y1="185" x2="360" y2="185" stroke="#123B4A" stroke-width="2" />
+
+                <!-- Axis Labels -->
+                <text x="16" y="105" transform="rotate(-90 16,105)" text-anchor="middle" fill="#123B4A" font-size="11" font-weight="700">Rate of Reaction</text>
+                <text x="204" y="216" text-anchor="middle" fill="#123B4A" font-size="11" font-weight="700">Temperature (°C)</text>
+
+                <!-- X-axis ticks (0 to 70 -> x from 48 to 352.5, 4.35px per °C) -->
+                <g fill="#60747A" font-size="10" text-anchor="middle" font-weight="600">
+                  <text x="48" y="200">0</text>
+                  <text x="91.5" y="200">10</text>
+                  <text x="135" y="200">20</text>
+                  <text x="178.5" y="200">30</text>
+                  <text x="209" y="200" fill="#17657A" font-weight="800">37</text>
+                  <text x="265.5" y="200">50</text>
+                  <text x="309" y="200">60</text>
+                  <text x="352.5" y="200">70</text>
+                </g>
+
+                <!-- Optimum dashed line -->
+                <line x1="209" y1="30" x2="209" y2="185" stroke="#17657A" stroke-width="1.5" stroke-dasharray="4,3" />
+                <text x="209" y="18" text-anchor="middle" fill="#17657A" font-size="10" font-weight="700">Optimum (~37°C)</text>
+
+                <!-- Asymmetric Rate Curve Path -->
+                <path id="tempCurvePath" fill="none" stroke="#00AFD7" stroke-width="3.5" stroke-linecap="round" />
+
+                <!-- Shaded Area under curve -->
+                <path id="tempCurveArea" fill="rgba(0, 175, 215, 0.12)" />
+
+                <!-- Live Cursor Point -->
+                <line id="tempCursorLine" x1="209" y1="30" x2="209" y2="185" stroke="#E76F51" stroke-width="1.5" />
+                <circle id="tempCursorDot" cx="209" cy="30" r="6.5" fill="#E76F51" stroke="#FFFFFF" stroke-width="2" />
+              </svg>
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-[11px]">
+              <div class="bg-white p-2 rounded-lg border border-nexusBorder">
+                <strong class="text-nexusTeal block">0°C – 37°C:</strong>
+                More kinetic energy → faster collisions.
+              </div>
+              <div class="bg-white p-2 rounded-lg border border-nexusBorder">
+                <strong class="text-nexusBlue block">~37°C Peak:</strong>
+                Optimum rate; max complexes/sec.
+              </div>
+              <div class="bg-white p-2 rounded-lg border border-nexusBorder">
+                <strong class="text-nexusCoral block">&gt;45°C Drop:</strong>
+                Steep fall as active sites denature.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assessment Checks for Module 2: +10°C Trap & Sketch-the-Curve Builder -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Classic +10°C Worksheet Trap -->
+        <div class="bg-white rounded-xl border border-nexusBorder p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-nexusBlue uppercase">Check 2.1 • Classic Worksheet Trap</span>
+            <h4 class="text-base font-bold text-nexusNavy mt-1">
+              The temperature of an enzyme-controlled reaction is increased by 10°C. How does this affect the rate of reaction?
+            </h4>
+            <div class="mt-3 space-y-2" id="mcq-m2q1">
+              <button onclick="answerMCQ('m2q1', 'A', false, 'Careful! Going from 20°C to 30°C increases the rate, what if the reaction starts at 37°C and increases by 10°C to 47°C? Try testing 37°C → 47°C on the slider above!')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">A. It always increases the rate.</button>
+              <button onclick="answerMCQ('m2q1', 'B', false, 'Not always—if you start below the optimum (e.g., 15°C → 25°C), extra kinetic energy increases collision frequency and speeds up the rate.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">B. It always decreases the rate.</button>
+              <button onclick="answerMCQ('m2q1', 'C', true, 'Brilliant reasoning! Because we do not know the starting temperature: 20°C → 30°C increases rate (more kinetic energy), whereas 37°C → 47°C decreases rate (pushes past optimum into denaturation).')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">C. It may increase or decrease the rate.</button>
+              <button onclick="answerMCQ('m2q1', 'D', false, 'Temperature strongly affects both molecular kinetic energy and the stability of the active site.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">D. It has no effect on the rate.</button>
+            </div>
+          </div>
+          <div id="feedback-m2q1" class="mt-3 hidden text-xs sm:text-sm p-3 rounded-lg"></div>
+        </div>
+
+        <!-- Interactive "Sketch / Build the Curve" Checkpoint -->
+        <div class="bg-white rounded-xl border border-nexusBorder p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-xs font-bold text-nexusBlue uppercase">Check 2.2 • Worksheet Graph Sketching Prep</span>
+            <h4 class="text-base font-bold text-nexusNavy mt-1">
+              Build the Human Enzyme Temperature Curve
+            </h4>
+            <p class="text-xs text-nexusGrey mt-1">
+              On your worksheet, you must sketch how temperature affects enzyme action. Match each region of the graph to its correct shape & explanation:
+            </p>
+
+            <div class="mt-3 space-y-3 text-xs sm:text-sm">
+              <div class="p-3 rounded-lg bg-nexusBg border border-nexusBorder">
+                <label class="font-bold text-nexusNavy block mb-1">1. From 0°C up to ~37°C, the curve should:</label>
+                <select id="curvePart1" class="w-full p-2 rounded-lg border border-nexusBorder bg-white text-nexusNavy font-medium">
+                  <option value="">-- Select curve behaviour --</option>
+                  <option value="flat">Stay completely flat at maximum rate</option>
+                  <option value="rise">Rise steadily as kinetic energy and collisions increase</option>
+                  <option value="drop">Drop steeply because enzymes freeze and denature</option>
+                </select>
+              </div>
+
+              <div class="p-3 rounded-lg bg-nexusBg border border-nexusBorder">
+                <label class="font-bold text-nexusNavy block mb-1">2. At ~37°C (human body enzymes), the curve reaches:</label>
+                <select id="curvePart2" class="w-full p-2 rounded-lg border border-nexusBorder bg-white text-nexusNavy font-medium">
+                  <option value="">-- Select peak meaning --</option>
+                  <option value="zero">Zero activity because bonds break</option>
+                  <option value="optimum">Its highest peak (the optimum temperature)</option>
+                  <option value="half">Half speed before levelling off forever</option>
+                </select>
+              </div>
+
+              <div class="p-3 rounded-lg bg-nexusBg border border-nexusBorder">
+                <label class="font-bold text-nexusNavy block mb-1">3. Above 40°C–60°C, why is the curve asymmetric (steeper on the right)?</label>
+                <select id="curvePart3" class="w-full p-2 rounded-lg border border-nexusBorder bg-white text-nexusNavy font-medium">
+                  <option value="">-- Select explanation --</option>
+                  <option value="die">Enzymes get tired and die slowly</option>
+                  <option value="steep">Active sites rapidly denature (change shape), dropping rate sharply to zero</option>
+                  <option value="sym">It is actually symmetrical on both sides</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <button onclick="checkCurveBuilder()" class="px-4 py-2 rounded-lg bg-nexusTeal hover:bg-nexusNavy text-white text-xs sm:text-sm font-bold transition shadow-sm">
+              Verify My Graph Sketch Plan
+            </button>
+            <div id="curveBuilderFeedback" class="hidden text-xs sm:text-sm p-3 rounded-lg"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="switchModule(0)" class="px-4 py-2.5 rounded-xl border border-nexusBorder bg-white text-nexusNavy font-bold text-sm hover:bg-nexusBg transition">← Back</button>
+        <button onclick="switchModule(2)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-nexusBlue hover:bg-nexusTeal text-white font-bold text-sm shadow-sm transition">
+          <span>Continue to Module 3: Core Practical (2.12)</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- MODULE 3: CORE PRACTICAL (SPEC 2.12)       -->
+    <!-- ========================================== -->
+    <section id="module-2" class="module-panel hidden space-y-6">
+      <div class="bg-white rounded-xl border border-nexusBorder p-5 sm:p-6 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-nexusBorder">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-nexusBlue">Module 3 • Specification 2.12 Core Practical</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-nexusNavy mt-0.5">Investigating Temperature & Amylase Activity</h2>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-nexusTeal bg-nexusBg px-3 py-1.5 rounded-lg border border-nexusBorder self-start sm:self-auto">
+            <span>🧪 Virtual Spotting Tile Lab</span>
+          </span>
+        </div>
+        <p class="text-sm sm:text-base text-nexusNavy leading-relaxed">
+          How do we measure enzyme activity in a school lab? We mix <strong>starch</strong> and <strong>amylase</strong> at a set water-bath temperature and sample a drop every <strong>30 seconds</strong> onto a spotting tile containing <strong>iodine solution</strong>:
+        </p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs sm:text-sm">
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-nexusBg border border-nexusBorder">
+            <span class="w-7 h-7 rounded-full shrink-0 border border-black/20" style="background-color: #1B243B;"></span>
+            <span><strong>Blue-Black Well:</strong> Starch is <em>still present</em> (not yet fully digested by amylase).</span>
+          </div>
+          <div class="flex items-center gap-3 p-3 rounded-xl bg-nexusBg border border-nexusBorder">
+            <span class="w-7 h-7 rounded-full shrink-0 border border-black/20" style="background-color: #D9822B;"></span>
+            <span><strong>Stays Brown-Orange:</strong> <em>All starch has been digested</em> into maltose! Faster time = higher enzyme activity.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Virtual Spotting Tile Lab Bench -->
+      <div class="bg-white rounded-xl border border-nexusBorder p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-nexusBg p-4 rounded-xl border border-nexusBorder">
+          <div>
+            <span class="text-xs font-bold uppercase text-nexusGrey block mb-1.5">1. Choose Water Bath Temperature:</span>
+            <div class="flex flex-wrap gap-2" id="bathTempButtons">
+              <button onclick="selectLabTemp(20)" data-temp="20" class="lab-temp-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border border-nexusBorder bg-white text-nexusNavy hover:border-nexusBlue transition">20°C</button>
+              <button onclick="selectLabTemp(30)" data-temp="30" class="lab-temp-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border border-nexusBorder bg-white text-nexusNavy hover:border-nexusBlue transition">30°C</button>
+              <button onclick="selectLabTemp(37)" data-temp="37" class="lab-temp-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border border-nexusBlue bg-nexusBlue text-white shadow-sm transition">37°C</button>
+              <button onclick="selectLabTemp(50)" data-temp="50" class="lab-temp-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border border-nexusBorder bg-white text-nexusNavy hover:border-nexusBlue transition">50°C</button>
+              <button onclick="selectLabTemp(65)" data-temp="65" class="lab-temp-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border border-nexusBorder bg-white text-nexusNavy hover:border-nexusBlue transition">65°C</button>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2.5 self-start md:self-auto">
+            <button onclick="runSpottingTileTrial()" id="runLabBtn" class="px-4 py-2.5 rounded-lg bg-nexusTeal hover:bg-nexusNavy text-white text-xs sm:text-sm font-bold transition shadow-sm flex items-center gap-2">
+              <span>▶ Mix & Sample Every 30s</span>
+            </button>
+            <button onclick="resetLabTable()" class="px-3 py-2.5 rounded-lg border border-nexusBorder bg-white hover:bg-nexusBg text-xs font-semibold text-nexusGrey transition">
+              Clear Log
+            </button>
+          </div>
+        </div>
+
+        <!-- Spotting Tile & Recorded Results Table -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <!-- Spotting Tile 10 Wells (30s to 300s) -->
+          <div class="lg:col-span-7 bg-nexusBg rounded-xl border border-nexusBorder p-4 space-y-3">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-nexusNavy">Porcelain Spotting Tile (<span id="currentLabTempLabel">37°C</span> Water Bath)</h4>
+              <span id="labTimerBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-white border border-nexusBorder text-nexusTeal">Ready to sample</span>
+            </div>
+
+            <div id="spottingTileGrid" class="grid grid-cols-5 gap-3 bg-white p-4 rounded-xl border border-nexusBorder shadow-inner">
+              <!-- 10 wells generated by JS -->
+            </div>
+
+            <p id="labTrialSummary" class="text-xs sm:text-sm text-nexusNavy font-medium bg-white p-3 rounded-lg border border-nexusBorder">
+              Select a temperature and click <strong>"Mix & Sample Every 30s"</strong> to test how quickly amylase breaks down all the starch. Try testing at least 3 temperatures (including 37°C and 65°C)!
+            </p>
+          </div>
+
+          <!-- Auto-Populating Results Table -->
+          <div class="lg:col-span-5 bg-nexusBg rounded-xl border border-nexusBorder p-4 space-y-3">
+            <h4 class="text-sm font-bold text-nexusNavy">Lab Results Log</h4>
+            <div class="overflow-hidden rounded-lg border border-nexusBorder bg-white">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-nexusNavy text-white">
+                  <tr>
+                    <th class="py-2 px-3">Temp (°C)</th>
+                    <th class="py-2 px-3">Time until Starch Gone</th>
+                    <th class="py-2 px-3">Relative Rate</th>
+                  </tr>
+                </thead>
+                <tbody id="labResultsBody" class="divide-y divide-nexusBorder">
+                  <!-- Rows populated by JS -->
+                </tbody>
+              </table>
+            </div>
+            <p class="text-[11px] text-nexusGrey leading-relaxed">
+              💡 <strong>Practical Tip:</strong> Notice we can calculate relative rate as <code>1000 ÷ time (s)</code>. If starch never disappears (65°C), the rate is <strong>0</strong> because amylase denatured!
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Practical Comprehension Checks -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <!-- Check 3.1 -->
+        <div class="bg-white rounded-xl border border-nexusBorder p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-nexusBlue uppercase">Check 3.1 • Practical Method Design</span>
+            <h4 class="text-base font-bold text-nexusNavy mt-1">
+              Why must you place the starch tube and amylase tube separately in the water bath for 5 minutes <em>before</em> mixing them together?
+            </h4>
+            <div class="mt-3 space-y-2" id="mcq-m3q1">
+              <button onclick="answerMCQ('m3q1', 'A', false, 'Iodine is placed on the spotting tile at room temperature, not boiled in the tubes.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">A. To boil off excess water from the starch solution.</button>
+              <button onclick="answerMCQ('m3q1', 'B', true, 'Exactly right! Equilibrating both solutions ensures the reaction actually happens at the target water-bath temperature right from t = 0 seconds.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">B. So both solutions reach (equilibrate to) the target temperature before the reaction starts.</button>
+              <button onclick="answerMCQ('m3q1', 'C', false, 'Denaturing the amylase before mixing would stop the investigation at every temperature!')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">C. To denature the amylase before adding the starch.</button>
+              <button onclick="answerMCQ('m3q1', 'D', false, 'Starch does not turn into glucose without an enzyme or acid hydrolysis.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">D. So starch breaks down on its own first.</button>
+            </div>
+          </div>
+          <div id="feedback-m3q1" class="mt-3 hidden text-xs sm:text-sm p-3 rounded-lg"></div>
+        </div>
+
+        <!-- Check 3.2 -->
+        <div class="bg-white rounded-xl border border-nexusBorder p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-nexusBlue uppercase">Check 3.2 • Control Variables & Interpretation</span>
+            <h4 class="text-base font-bold text-nexusNavy mt-1">
+              In this temperature investigation, which variables MUST be kept constant (controlled) for a valid fair test, and what does a brown-orange well mean?
+            </h4>
+            <div class="mt-3 space-y-2" id="mcq-m3q2">
+              <button onclick="answerMCQ('m3q2', 'A', false, 'Temperature is your independent variable (the one you deliberately change), and blue-black means starch is present!')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">A. Keep temperature constant; brown-orange means starch is still present.</button>
+              <button onclick="answerMCQ('m3q2', 'B', true, 'Spot on! Buffer solution keeps pH constant, volumes/concentrations of starch and amylase are fixed, and iodine staying brown-orange proves no starch remains.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">B. Keep pH (using a buffer) and volumes/concentrations of starch & amylase constant; brown-orange means all starch is digested.</button>
+              <button onclick="answerMCQ('m3q2', 'C', false, 'Changing pH at the same time as temperature would make it impossible to know which factor caused the rate change.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">C. Vary the pH with every temperature; brown-orange means the iodine denatured.</button>
+              <button onclick="answerMCQ('m3q2', 'D', false, 'Time taken is your dependent variable (what you measure), not a control variable.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">D. Keep the stopwatch end-time constant at 60s; brown-orange means protein is present.</button>
+            </div>
+          </div>
+          <div id="feedback-m3q2" class="mt-3 hidden text-xs sm:text-sm p-3 rounded-lg"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="switchModule(1)" class="px-4 py-2.5 rounded-xl border border-nexusBorder bg-white text-nexusNavy font-bold text-sm hover:bg-nexusBg transition">← Back</button>
+        <button onclick="switchModule(3)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-nexusBlue hover:bg-nexusTeal text-white font-bold text-sm shadow-sm transition">
+          <span>Continue to Module 4: Effect of pH</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- MODULE 4: EFFECT OF pH (SPEC 2.13)         -->
+    <!-- ========================================== -->
+    <section id="module-3" class="module-panel hidden space-y-6">
+      <div class="bg-white rounded-xl border border-nexusBorder p-5 sm:p-6 shadow-sm space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-nexusBorder">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-nexusBlue">Module 4 • Specification 2.13</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-nexusNavy mt-0.5">How Changes in pH Affect Active Sites</h2>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-nexusTeal bg-nexusBg px-3 py-1.5 rounded-lg border border-nexusBorder self-start sm:self-auto">
+            <span>📈 Multi-Enzyme pH Explorer</span>
+          </span>
+        </div>
+
+        <p class="text-sm sm:text-base text-nexusNavy leading-relaxed">
+          Like extreme heat, moving too far above or below an enzyme's <strong>optimum pH</strong> alters the electrical charges on the amino acids in the protein chain. This breaks ionic and hydrogen bonds holding the <strong>active site</strong> in shape, causing the enzyme to <strong>denature</strong>. Unlike temperature curves, pH curves are typically <strong>symmetrical bell shapes</strong> falling to zero on <em>both</em> sides of the optimum pH.
+        </p>
+        <p class="text-sm text-nexusGrey">
+          Not all human enzymes share the same optimum pH! Each digestive enzyme is adapted to the pH of the organ where it works. Move the <strong>pH Crosshair Slider</strong> below to inspect <strong>Enzymes X, Y, and Z</strong>—just like the graph on your Revision Mat.
+        </p>
+      </div>
+
+      <!-- Interactive Multi-Enzyme pH Graph Explorer -->
+      <div class="bg-white rounded-xl border border-nexusBorder p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="bg-nexusBg p-4 rounded-xl border border-nexusBorder flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="flex-1 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="phSlider" class="text-sm font-bold text-nexusNavy">Move pH Crosshair:</label>
+              <span id="phReadout" class="text-base font-extrabold text-nexusBlue">pH 7.0 (Neutral)</span>
+            </div>
+            <input id="phSlider" type="range" min="0.5" max="11.5" value="7.0" step="0.1" class="w-full" oninput="updatePhExplorer(this.value)" />
+            <div class="flex justify-between text-[11px] font-semibold text-nexusGrey">
+              <span>pH 1–2 (Acidic Stomach)</span>
+              <span>pH 7 (Mouth / Neutral)</span>
+              <span>pH 8.5–9 (Alkaline Small Intestine)</span>
+            </div>
+          </div>
+
+          <!-- Live Activity Readouts for X, Y, Z -->
+          <div class="grid grid-cols-3 gap-2 shrink-0">
+            <div class="px-3 py-2 rounded-lg bg-white border-l-4 border-nexusCoral shadow-sm">
+              <div class="text-[11px] font-bold text-nexusGrey">Enzyme X</div>
+              <div id="actX" class="text-sm font-extrabold text-nexusNavy">0%</div>
+            </div>
+            <div class="px-3 py-2 rounded-lg bg-white border-l-4 border-nexusBlue shadow-sm">
+              <div class="text-[11px] font-bold text-nexusGrey">Enzyme Y</div>
+              <div id="actY" class="text-sm font-extrabold text-nexusNavy">100%</div>
+            </div>
+            <div class="px-3 py-2 rounded-lg bg-white border-l-4 border-nexusTeal shadow-sm">
+              <div class="text-[11px] font-bold text-nexusGrey">Enzyme Z</div>
+              <div id="actZ" class="text-sm font-extrabold text-nexusNavy">41%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SVG Multi-Enzyme Graph -->
+        <div class="bg-nexusBg rounded-xl border border-nexusBorder p-3 sm:p-4">
+          <svg id="phGraphSvg" viewBox="0 0 680 250" class="w-full h-auto bg-white rounded-lg border border-nexusBorder">
+            <!-- Horizontal grid lines -->
+            <g stroke="#EBF1F2" stroke-width="1">
+              <line x1="60" y1="35" x2="645" y2="35" />
+              <line x1="60" y1="88" x2="645" y2="88" />
+              <line x1="60" y1="141" x2="645" y2="141" />
+            </g>
+
+            <!-- Axes -->
+            <line x1="60" y1="20" x2="60" y2="195" stroke="#123B4A" stroke-width="2" />
+            <line x1="60" y1="195" x2="650" y2="195" stroke="#123B4A" stroke-width="2" />
+
+            <!-- Axis Titles -->
+            <text x="20" y="110" transform="rotate(-90 20,110)" text-anchor="middle" fill="#123B4A" font-size="12" font-weight="700">Activity of Enzyme</text>
+            <text x="355" y="238" text-anchor="middle" fill="#123B4A" font-size="12" font-weight="700">pH</text>
+
+            <!-- X-axis pH Labels (pH 0 to 12 -> x = 60 + pH * 48) -->
+            <g id="phTicksGroup" fill="#123B4A" font-size="11" font-weight="600" text-anchor="middle"></g>
+
+            <!-- Curves for Enzyme X (peak pH 2.0), Enzyme Y (peak pH 7.0), Enzyme Z (peak pH 8.5) -->
+            <path id="phPathX" fill="rgba(231, 111, 81, 0.12)" stroke="#E76F51" stroke-width="3.2" />
+            <path id="phPathY" fill="rgba(0, 175, 215, 0.12)" stroke="#00AFD7" stroke-width="3.2" />
+            <path id="phPathZ" fill="rgba(23, 101, 122, 0.12)" stroke="#17657A" stroke-width="3.2" />
+
+            <!-- Curve Labels -->
+            <text x="156" y="26" text-anchor="middle" fill="#E76F51" font-size="12" font-weight="800">Enzyme X</text>
+            <text x="396" y="26" text-anchor="middle" fill="#00AFD7" font-size="12" font-weight="800">Enzyme Y</text>
+            <text x="485" y="26" text-anchor="middle" fill="#17657A" font-size="12" font-weight="800">Enzyme Z</text>
+
+            <!-- Interactive Crosshair Line -->
+            <line id="phCrosshair" x1="396" y1="22" x2="396" y2="195" stroke="#123B4A" stroke-width="1.8" stroke-dasharray="4,3" />
+            <circle id="phDotX" cx="396" cy="195" r="5" fill="#E76F51" stroke="#FFF" stroke-width="1.5" />
+            <circle id="phDotY" cx="396" cy="35" r="5" fill="#00AFD7" stroke="#FFF" stroke-width="1.5" />
+            <circle id="phDotZ" cx="396" cy="130" r="5" fill="#17657A" stroke="#FFF" stroke-width="1.5" />
+          </svg>
+        </div>
+
+        <div id="phExplorerNote" class="text-xs sm:text-sm text-nexusNavy bg-nexusBg p-3.5 rounded-xl border border-nexusBorder">
+          <strong>Graph Reading Rule:</strong> To find an enzyme's <strong>optimum pH</strong>, find the highest peak of its curve and read straight down to the number on the horizontal pH axis!
+        </div>
+      </div>
+
+      <!-- 3 Guided Assessment Checks matching the Revision Mat -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Check 4.1: Reading Optimum pH & Stomach Enzyme -->
+        <div class="bg-white rounded-xl border border-nexusBorder p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-nexusBlue uppercase">Check 4.1 • Reading pH Curves</span>
+            <h4 class="text-sm sm:text-base font-bold text-nexusNavy mt-1">
+              Using the graph above, what is the optimum pH of <strong>Enzyme Z</strong>, and which enzyme (<strong>X, Y, or Z</strong>) works best in the human stomach?
+            </h4>
+            <div class="mt-3 space-y-2" id="mcq-m4q1">
+              <button onclick="answerMCQ('m4q1', 'A', false, 'pH 7.0 is the peak of Enzyme Y, and Enzyme Z would denature in the acidic stomach.')" class="w-full text-left px-3 py-2 rounded-lg border border-nexusBorder text-xs sm:text-sm hover:border-nexusBlue transition">A. Optimum of Z = pH 7.0; Stomach = Enzyme Z</button>
+              <button onclick="answerMCQ('m4q1', 'B', true, 'Spot on! Enzyme Z peaks halfway between 8 and 9 (pH 8.5, alkaline small intestine), while Enzyme X peaks at pH 2.0—ideal for the acidic human stomach.')" class="w-full text-left px-3 py-2 rounded-lg border border-nexusBorder text-xs sm:text-sm hover:border-nexusBlue transition">B. Optimum of Z = pH 8.5; Stomach = Enzyme X</button>
+              <button onclick="answerMCQ('m4q1', 'C', false, 'pH 11.5 is where Enzyme Z reaches zero activity (denatured), not its peak! Always read the peak, not the end of the curve.')" class="w-full text-left px-3 py-2 rounded-lg border border-nexusBorder text-xs sm:text-sm hover:border-nexusBlue transition">C. Optimum of Z = pH 11.5; Stomach = Enzyme X</button>
+              <button onclick="answerMCQ('m4q1', 'D', false, 'The human stomach is strongly acidic (pH 1.5–2), so Enzyme Y (optimum pH 7) cannot work best there.')" class="w-full text-left px-3 py-2 rounded-lg border border-nexusBorder text-xs sm:text-sm hover:border-nexusBlue transition">D. Optimum of Z = pH 8.5; Stomach = Enzyme Y</button>
+            </div>
+          </div>
+          <div id="feedback-m4q1" class="mt-3 hidden text-xs p-3 rounded-lg"></div>
+        </div>
+
+        <!-- Check 4.2: Stomach Acid Substance -->
+        <div class="bg-white rounded-xl border border-nexusBorder p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-nexusBlue uppercase">Check 4.2 • Stomach Environment</span>
+            <h4 class="text-sm sm:text-base font-bold text-nexusNavy mt-1">
+              The stomach lining produces a substance that creates the acidic pH (pH 1.5–2) needed for stomach protease (pepsin) to work. Name this substance:
+            </h4>
+            <div class="mt-3 space-y-2.5">
+              <input id="hclInput" type="text" placeholder="Type substance name..." class="w-full px-3.5 py-2 rounded-lg border border-nexusBorder text-sm text-nexusNavy focus:outline-none focus:border-nexusBlue" onkeydown="if(event.key==='Enter') checkHclAnswer()" />
+              <button onclick="checkHclAnswer()" class="w-full py-2 rounded-lg bg-nexusTeal hover:bg-nexusNavy text-white text-xs sm:text-sm font-bold transition">
+                Check Substance Name
+              </button>
+              <p class="text-[11px] text-nexusGrey">Hint: It is a strong mineral acid (two words) that also kills bacteria on food.</p>
+            </div>
+          </div>
+          <div id="feedback-m4q2" class="mt-3 hidden text-xs p-3 rounded-lg"></div>
+        </div>
+
+        <!-- Check 4.3: Stomach Protease Scenario -->
+        <div class="bg-white rounded-xl border border-nexusBorder p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-nexusBlue uppercase">Check 4.3 • Worksheet Scenario</span>
+            <h4 class="text-sm sm:text-base font-bold text-nexusNavy mt-1">
+              A stomach enzyme digests <code>Protein → Amino acids</code> at <strong>pH 1.5 and 37°C</strong>. What change would <strong>reduce</strong> the rate of amino acid production?
+            </h4>
+            <div class="mt-3 space-y-2" id="mcq-m4q3">
+              <button onclick="answerMCQ('m4q3', 'A', false, 'Removing products prevents product inhibition and keeps the forward reaction moving smoothly.')" class="w-full text-left px-3 py-2 rounded-lg border border-nexusBorder text-xs sm:text-sm hover:border-nexusBlue transition">A. Removing amino acids as they form</button>
+              <button onclick="answerMCQ('m4q3', 'B', false, 'Adding more protein (substrate) either increases collisions or maintains maximum rate—it never reduces rate.')" class="w-full text-left px-3 py-2 rounded-lg border border-nexusBorder text-xs sm:text-sm hover:border-nexusBlue transition">B. Increasing the amount of protein</button>
+              <button onclick="answerMCQ('m4q3', 'C', false, 'Human enzymes actually maintain peak activity between 37°C and 40°C before denaturation begins above ~45°C.')" class="w-full text-left px-3 py-2 rounded-lg border border-nexusBorder text-xs sm:text-sm hover:border-nexusBlue transition">C. Raising the temperature slightly to 40°C</button>
+              <button onclick="answerMCQ('m4q3', 'D', true, 'Correct! Stomach protease has an optimum pH of ~1.5–2. Raising pH to 7.5 alters charges in the active site and denatures the enzyme, stopping amino acid production.')" class="w-full text-left px-3 py-2 rounded-lg border border-nexusBorder text-xs sm:text-sm hover:border-nexusBlue transition">D. Raising the pH to 7.5</button>
+            </div>
+          </div>
+          <div id="feedback-m4q3" class="mt-3 hidden text-xs p-3 rounded-lg"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="switchModule(2)" class="px-4 py-2.5 rounded-xl border border-nexusBorder bg-white text-nexusNavy font-bold text-sm hover:bg-nexusBg transition">← Back</button>
+        <button onclick="switchModule(4)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-nexusBlue hover:bg-nexusTeal text-white font-bold text-sm shadow-sm transition">
+          <span>Continue to Module 5: Digestive Enzymes & Organs</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- MODULE 5: DIGESTIVE ENZYMES (SPEC 2.29)    -->
+    <!-- ========================================== -->
+    <section id="module-4" class="module-panel hidden space-y-6">
+      <div class="bg-white rounded-xl border border-nexusBorder p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-nexusBorder">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-nexusBlue">Module 5 • Specification 2.29</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-nexusNavy mt-0.5">Digestive Enzymes, Equations & Organ Matrix</h2>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-nexusTeal bg-nexusBg px-3 py-1.5 rounded-lg border border-nexusBorder self-start sm:self-auto">
+            <span>🍽️ Chemical Digestion</span>
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 space-y-2.5 text-sm sm:text-base text-nexusNavy leading-relaxed">
+            <p>
+              <strong>What is the purpose of digestive enzymes?</strong> The food we eat contains <strong>large, insoluble molecules</strong> (starch, proteins, lipids) that are too big to pass through the wall of the small intestine. Digestive enzymes catalyse their breakdown into <strong>small, soluble molecules</strong> so they can be <strong>absorbed into the bloodstream</strong>.
+            </p>
+            <div class="p-3.5 rounded-xl bg-nexusBlue/10 border border-nexusBlue/30 text-xs sm:text-sm">
+              <strong class="text-nexusTeal">★ Edexcel Two-Step Starch Detail (Spec 2.29):</strong>
+              In Edexcel IGCSE Biology, starch digestion happens in two enzyme steps:
+              <div class="mt-1.5 font-bold text-nexusNavy">
+                Starch <span class="text-nexusBlue">—(amylase)→</span> Maltose <span class="text-nexusTeal">—(maltase)→</span> Glucose
+              </div>
+              <span class="text-nexusGrey block mt-1">*(Tip: If a summary worksheet arrow goes directly from <code>Starch → Glucose</code>, write <strong>amylase & maltase</strong> above the arrow!)*</span>
+            </div>
+          </div>
+
+          <div class="bg-nexusBg rounded-xl border border-nexusBorder p-4 text-xs space-y-2">
+            <h4 class="font-bold text-nexusNavy text-sm">Where Are They Made?</h4>
+            <p class="text-nexusGrey">Memorise this simple pattern before testing yourself in the grid below:</p>
+            <ul class="space-y-1.5 text-nexusNavy">
+              <li>• <strong>Pancreas & Small Intestine:</strong> Produce ALL THREE groups (amylase/maltase, protease, lipase)!</li>
+              <li>• <strong>Salivary Glands:</strong> Produce <strong>amylase ONLY</strong>.</li>
+              <li>• <strong>Stomach:</strong> Produces <strong>protease (pepsin) ONLY</strong>.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPGRADED TASK 5.1: Visual Cartoon Substrate-to-Product Reaction Cards -->
+      <div class="bg-white rounded-xl border border-nexusBorder p-5 sm:p-6 shadow-sm space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-nexusBorder">
+          <div>
+            <span class="text-xs font-bold uppercase text-nexusBlue">Interactive Task 5.1 • Visual Digestive Pathways</span>
+            <h3 class="text-lg sm:text-xl font-extrabold text-nexusNavy mt-0.5">Match the Enzyme to Each Molecular Breakdown</h3>
+            <p class="text-xs sm:text-sm text-nexusGrey">Look at the cartoon molecule structures from left (large, insoluble) to right (small, soluble) and choose the correct catalyst perched above each reaction arrow.</p>
+          </div>
+          <button onclick="resetEquations()" class="text-xs font-semibold text-nexusTeal hover:underline self-start sm:self-auto shrink-0">Reset Pathways</button>
+        </div>
+
+        <div class="space-y-5">
+          <!-- PATHWAY CARD 1: STARCH -> MALTOSE -> GLUCOSE (2-Step Edexcel Breakdown) -->
+          <div id="pathwayCard-1" class="rounded-xl border-2 border-nexusBorder bg-nexusBg p-4 sm:p-5 transition-all space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-nexusAmber/25 text-nexusNavy text-xs font-extrabold">1. Carbohydrate Digestion (2-Step Edexcel Pathway)</span>
+                <span class="text-xs font-semibold text-nexusGrey">🍞 Bread, Pasta, Potatoes</span>
+              </div>
+              <span id="pathwayBadge-1" class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-white border border-nexusBorder text-nexusGrey">Select 2 Enzymes</span>
+            </div>
+
+            <!-- 5-Column Responsive Visual Flow: Starch -> Arrow 1 -> Maltose -> Arrow 2 -> Glucose -->
+            <div class="grid grid-cols-1 lg:grid-cols-11 gap-3 items-center">
+              <!-- Left Box: Starch Polymer -->
+              <div class="lg:col-span-3 bg-white rounded-xl border border-nexusBorder p-3 text-center shadow-sm flex flex-col items-center justify-between h-full">
+                <div class="w-full flex items-center justify-between text-[10px] font-bold text-nexusGrey mb-1">
+                  <span class="px-1.5 py-0.5 rounded bg-nexusAmber/20 text-nexusNavy">SUBSTRATE</span>
+                  <span>Insoluble</span>
+                </div>
+                <svg viewBox="0 0 180 76" class="w-full h-20">
+                  <!-- Linked chain of 5 golden hexagon glucose rings -->
+                  <g stroke="#123B4A" stroke-width="2" fill="#F4B942">
+                    <!-- Connector bonds -->
+                    <line x1="34" y1="38" x2="46" y2="38" stroke="#123B4A" stroke-width="3"/>
+                    <line x1="68" y1="38" x2="80" y2="38" stroke="#123B4A" stroke-width="3"/>
+                    <line x1="102" y1="38" x2="114" y2="38" stroke="#123B4A" stroke-width="3"/>
+                    <line x1="136" y1="38" x2="148" y2="38" stroke="#123B4A" stroke-width="3"/>
+                    <!-- 5 Hexagons -->
+                    <polygon points="12,38 18,26 28,26 34,38 28,50 18,50" />
+                    <polygon points="46,38 52,26 62,26 68,38 62,50 52,50" />
+                    <polygon points="80,38 86,26 96,26 102,38 96,50 86,50" />
+                    <polygon points="114,38 120,26 130,26 136,38 130,50 120,50" />
+                    <polygon points="148,38 154,26 164,26 170,38 164,50 154,50" />
+                  </g>
+                </svg>
+                <div class="mt-1">
+                  <div class="text-sm font-extrabold text-nexusNavy">Starch</div>
+                  <div class="text-[11px] text-nexusGrey">Long linked glucose chain</div>
+                </div>
+              </div>
+
+              <!-- Arrow 1 + Enzyme 1 Selector -->
+              <div class="lg:col-span-2 flex flex-col items-center justify-center gap-1.5 py-1">
+                <div id="scissorBadge-1a" class="inline-flex items-center gap-1 text-[11px] font-bold text-nexusTeal">
+                  <span>✂️ Step 1 Catalyst</span>
+                </div>
+                <select id="eq1a" onchange="validatePathwaysLive(false)" class="w-full max-w-[165px] px-2.5 py-1.5 rounded-lg border-2 border-nexusBlue bg-white text-xs font-extrabold text-nexusNavy shadow-sm focus:outline-none focus:ring-2 focus:ring-nexusBlue/30">
+                  <option value="">Choose Enzyme 1...</option>
+                  <option value="amylase">Amylase</option>
+                  <option value="maltase">Maltase</option>
+                  <option value="protease">Protease</option>
+                  <option value="lipase">Lipase</option>
+                </select>
+                <!-- Clean Horizontal SVG Arrow -->
+                <svg viewBox="0 0 120 22" class="w-28 h-5 hidden lg:block">
+                  <line x1="6" y1="11" x2="106" y2="11" stroke="#17657A" stroke-width="3" stroke-linecap="round"/>
+                  <polygon points="104,4 116,11 104,18" fill="#17657A"/>
+                </svg>
+                <div class="lg:hidden text-nexusTeal font-extrabold text-base">↓</div>
+              </div>
+
+              <!-- Middle Box: Maltose Disaccharide Pairs -->
+              <div class="lg:col-span-2 bg-white rounded-xl border border-nexusBorder p-3 text-center shadow-sm flex flex-col items-center justify-between h-full">
+                <div class="w-full flex items-center justify-center text-[10px] font-bold text-nexusTeal mb-1">
+                  <span class="px-1.5 py-0.5 rounded bg-nexusBlue/10">INTERMEDIATE</span>
+                </div>
+                <svg viewBox="0 0 140 76" class="w-full h-20">
+                  <!-- Pair 1 (top-left) -->
+                  <g transform="translate(8, 8)" stroke="#123B4A" stroke-width="1.8" fill="#F8CA69">
+                    <line x1="26" y1="20" x2="36" y2="20" stroke="#123B4A" stroke-width="2.8"/>
+                    <polygon points="6,20 11,10 21,10 26,20 21,30 11,30" />
+                    <polygon points="36,20 41,10 51,10 56,20 51,30 41,30" />
+                  </g>
+                  <!-- Pair 2 (bottom-right) -->
+                  <g transform="translate(68, 34)" stroke="#123B4A" stroke-width="1.8" fill="#F8CA69">
+                    <line x1="26" y1="20" x2="36" y2="20" stroke="#123B4A" stroke-width="2.8"/>
+                    <polygon points="6,20 11,10 21,10 26,20 21,30 11,30" />
+                    <polygon points="36,20 41,10 51,10 56,20 51,30 41,30" />
+                  </g>
+                </svg>
+                <div class="mt-1">
+                  <div class="text-sm font-extrabold text-nexusNavy">Maltose</div>
+                  <div class="text-[11px] text-nexusGrey">Paired sugar units</div>
+                </div>
+              </div>
+
+              <!-- Arrow 2 + Enzyme 2 Selector -->
+              <div class="lg:col-span-2 flex flex-col items-center justify-center gap-1.5 py-1">
+                <div id="scissorBadge-1b" class="inline-flex items-center gap-1 text-[11px] font-bold text-nexusTeal">
+                  <span>✂️ Step 2 Catalyst</span>
+                </div>
+                <select id="eq1b" onchange="validatePathwaysLive(false)" class="w-full max-w-[165px] px-2.5 py-1.5 rounded-lg border-2 border-nexusBlue bg-white text-xs font-extrabold text-nexusNavy shadow-sm focus:outline-none focus:ring-2 focus:ring-nexusBlue/30">
+                  <option value="">Choose Enzyme 2...</option>
+                  <option value="amylase">Amylase</option>
+                  <option value="maltase">Maltase</option>
+                  <option value="protease">Protease</option>
+                  <option value="bile">Bile</option>
+                </select>
+                <svg viewBox="0 0 120 22" class="w-28 h-5 hidden lg:block">
+                  <line x1="6" y1="11" x2="106" y2="11" stroke="#17657A" stroke-width="3" stroke-linecap="round"/>
+                  <polygon points="104,4 116,11 104,18" fill="#17657A"/>
+                </svg>
+                <div class="lg:hidden text-nexusTeal font-extrabold text-base">↓</div>
+              </div>
+
+              <!-- Right Box: Glucose Monomers -->
+              <div class="lg:col-span-2 bg-white rounded-xl border border-nexusBorder p-3 text-center shadow-sm flex flex-col items-center justify-between h-full">
+                <div class="w-full flex items-center justify-between text-[10px] font-bold text-nexusTeal mb-1">
+                  <span class="px-1.5 py-0.5 rounded bg-nexusGreen/30 text-nexusNavy">PRODUCT</span>
+                  <span>Soluble</span>
+                </div>
+                <svg viewBox="0 0 140 76" class="w-full h-20">
+                  <!-- Separated glowing Nexus Blue hexagon monomers -->
+                  <g stroke="#123B4A" stroke-width="1.8" fill="#00AFD7">
+                    <polygon points="16,24 22,13 33,13 39,24 33,35 22,35" />
+                    <polygon points="62,20 68,9 79,9 85,20 79,31 68,31" />
+                    <polygon points="104,26 110,15 121,15 127,26 121,37 110,37" />
+                    <polygon points="36,54 42,43 53,43 59,54 53,65 42,65" />
+                    <polygon points="84,55 90,44 101,44 107,55 101,66 90,66" />
+                  </g>
+                </svg>
+                <div class="mt-1">
+                  <div class="text-sm font-extrabold text-nexusNavy">Glucose</div>
+                  <div class="text-[11px] text-nexusGrey">Single soluble monomers</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Helpful Worksheet Note -->
+            <div class="rounded-lg bg-white/90 border border-nexusBlue/30 px-3.5 py-2 text-xs text-nexusNavy flex items-start gap-2">
+              <span class="text-nexusBlue font-extrabold">💡</span>
+              <span><strong>Worksheet Single-Arrow Tip:</strong> Your Revision Mat shows a single summary arrow directly from <code>Starch ➔ Glucose</code>. Write <strong>Amylase (and Maltase)</strong> on that line to show complete Edexcel understanding!</span>
+            </div>
+            <div id="pathwayFeedback-1" class="hidden text-xs font-semibold px-3 py-2 rounded-lg"></div>
+          </div>
+
+          <!-- PATHWAY CARD 2: PROTEIN -> AMINO ACIDS -->
+          <div id="pathwayCard-2" class="rounded-xl border-2 border-nexusBorder bg-nexusBg p-4 sm:p-5 transition-all space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-nexusCoral/20 text-nexusNavy text-xs font-extrabold">2. Protein Digestion</span>
+                <span class="text-xs font-semibold text-nexusGrey">🥩 Meat, Fish, Eggs, Beans</span>
+              </div>
+              <span id="pathwayBadge-2" class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-white border border-nexusBorder text-nexusGrey">Select Enzyme</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
+              <!-- Left Box: Folded Protein Polypeptide Chain -->
+              <div class="md:col-span-4 bg-white rounded-xl border border-nexusBorder p-3.5 text-center shadow-sm flex flex-col items-center justify-between">
+                <div class="w-full flex items-center justify-between text-[10px] font-bold text-nexusGrey mb-1">
+                  <span class="px-1.5 py-0.5 rounded bg-nexusCoral/20 text-nexusNavy">SUBSTRATE</span>
+                  <span>Large &amp; Insoluble</span>
+                </div>
+                <svg viewBox="0 0 200 80" class="w-full h-20">
+                  <!-- Folded polypeptide backbone curve -->
+                  <path d="M 28,54 C 44,18 68,18 82,44 C 96,68 120,66 134,36 C 146,14 166,22 174,48" fill="none" stroke="#123B4A" stroke-width="3.2" stroke-linecap="round"/>
+                  <!-- Linked colourful different-shaped amino acid beads -->
+                  <circle cx="28" cy="54" r="9" fill="#E76F51" stroke="#123B4A" stroke-width="1.8"/>
+                  <rect x="43" y="20" width="16" height="16" rx="4" fill="#00AFD7" stroke="#123B4A" stroke-width="1.8"/>
+                  <polygon points="78,32 88,48 68,48" fill="#C4D600" stroke="#123B4A" stroke-width="1.8"/>
+                  <circle cx="99" cy="60" r="9" fill="#F4B942" stroke="#123B4A" stroke-width="1.8"/>
+                  <rect x="115" y="44" width="16" height="16" rx="4" fill="#17657A" stroke="#123B4A" stroke-width="1.8"/>
+                  <circle cx="143" cy="25" r="9" fill="#E76F51" stroke="#123B4A" stroke-width="1.8"/>
+                  <polygon points="173,37 183,54 163,54" fill="#00AFD7" stroke="#123B4A" stroke-width="1.8"/>
+                </svg>
+                <div class="mt-1">
+                  <div class="text-sm font-extrabold text-nexusNavy">Protein</div>
+                  <div class="text-[11px] text-nexusGrey">Folded chain of linked amino acids</div>
+                </div>
+              </div>
+
+              <!-- Middle Arrow + Enzyme Dropdown -->
+              <div class="md:col-span-3 flex flex-col items-center justify-center gap-1.5 py-1">
+                <div id="scissorBadge-2" class="inline-flex items-center gap-1 text-xs font-bold text-nexusTeal">
+                  <span>✂️ Digestive Catalyst</span>
+                </div>
+                <select id="eq2" onchange="validatePathwaysLive(false)" class="w-full max-w-[185px] px-3 py-2 rounded-lg border-2 border-nexusBlue bg-white text-xs sm:text-sm font-extrabold text-nexusNavy shadow-sm focus:outline-none focus:ring-2 focus:ring-nexusBlue/30">
+                  <option value="">Choose Enzyme...</option>
+                  <option value="amylase">Amylase</option>
+                  <option value="protease">Protease</option>
+                  <option value="lipase">Lipase</option>
+                  <option value="hcl">Hydrochloric acid</option>
+                </select>
+                <svg viewBox="0 0 150 24" class="w-36 h-6 hidden md:block">
+                  <line x1="8" y1="12" x2="134" y2="12" stroke="#17657A" stroke-width="3.2" stroke-linecap="round"/>
+                  <polygon points="132,5 145,12 132,19" fill="#17657A"/>
+                </svg>
+                <div class="md:hidden text-nexusTeal font-extrabold text-base">↓</div>
+              </div>
+
+              <!-- Right Box: Separated Amino Acids -->
+              <div class="md:col-span-4 bg-white rounded-xl border border-nexusBorder p-3.5 text-center shadow-sm flex flex-col items-center justify-between">
+                <div class="w-full flex items-center justify-between text-[10px] font-bold text-nexusTeal mb-1">
+                  <span class="px-1.5 py-0.5 rounded bg-nexusGreen/30 text-nexusNavy">PRODUCTS</span>
+                  <span>Small &amp; Soluble</span>
+                </div>
+                <svg viewBox="0 0 200 80" class="w-full h-20">
+                  <!-- Individual free-floating colourful amino acid units -->
+                  <circle cx="32" cy="26" r="9" fill="#E76F51" stroke="#123B4A" stroke-width="1.8"/>
+                  <rect x="66" y="14" width="16" height="16" rx="4" fill="#00AFD7" stroke="#123B4A" stroke-width="1.8"/>
+                  <polygon points="118,14 128,31 108,31" fill="#C4D600" stroke="#123B4A" stroke-width="1.8"/>
+                  <circle cx="164" cy="25" r="9" fill="#F4B942" stroke="#123B4A" stroke-width="1.8"/>
+                  <rect x="42" y="48" width="16" height="16" rx="4" fill="#17657A" stroke="#123B4A" stroke-width="1.8"/>
+                  <circle cx="96" cy="56" r="9" fill="#E76F51" stroke="#123B4A" stroke-width="1.8"/>
+                  <polygon points="146,46 156,63 136,63" fill="#00AFD7" stroke="#123B4A" stroke-width="1.8"/>
+                </svg>
+                <div class="mt-1">
+                  <div class="text-sm font-extrabold text-nexusNavy">Amino Acids</div>
+                  <div class="text-[11px] text-nexusGrey">Individual soluble amino acid units</div>
+                </div>
+              </div>
+            </div>
+            <div id="pathwayFeedback-2" class="hidden text-xs font-semibold px-3 py-2 rounded-lg"></div>
+          </div>
+
+          <!-- PATHWAY CARD 3: LIPID (TRIGLYCERIDE) -> GLYCEROL + 3 FATTY ACIDS -->
+          <div id="pathwayCard-3" class="rounded-xl border-2 border-nexusBorder bg-nexusBg p-4 sm:p-5 transition-all space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-1 rounded-lg bg-nexusTeal/15 text-nexusNavy text-xs font-extrabold">3. Lipid (Fat &amp; Oil) Digestion</span>
+                <span class="text-xs font-semibold text-nexusGrey">🧈 Butter, Oils, Cheese, Nuts</span>
+              </div>
+              <span id="pathwayBadge-3" class="text-xs font-bold px-2.5 py-0.5 rounded-md bg-white border border-nexusBorder text-nexusGrey">Select Enzyme</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-11 gap-4 items-center">
+              <!-- Left Box: Intact Triglyceride ('E' shape: Glycerol block + 3 wavy fatty acid tails) -->
+              <div class="md:col-span-4 bg-white rounded-xl border border-nexusBorder p-3.5 text-center shadow-sm flex flex-col items-center justify-between">
+                <div class="w-full flex items-center justify-between text-[10px] font-bold text-nexusGrey mb-1">
+                  <span class="px-1.5 py-0.5 rounded bg-nexusTeal/15 text-nexusNavy">SUBSTRATE</span>
+                  <span>Large &amp; Insoluble</span>
+                </div>
+                <svg viewBox="0 0 210 86" class="w-full h-20">
+                  <!-- Ester bonds -->
+                  <line x1="56" y1="20" x2="76" y2="20" stroke="#123B4A" stroke-width="2.5"/>
+                  <line x1="56" y1="43" x2="76" y2="43" stroke="#123B4A" stroke-width="2.5"/>
+                  <line x1="56" y1="66" x2="76" y2="66" stroke="#123B4A" stroke-width="2.5"/>
+                  <!-- Vertical Glycerol Backbone -->
+                  <rect x="26" y="10" width="30" height="66" rx="7" fill="#17657A" stroke="#123B4A" stroke-width="2"/>
+                  <text x="41" y="46" transform="rotate(-90 41,46)" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800">Glycerol</text>
+                  <!-- 3 Attached Wavy Fatty Acid Tails -->
+                  <path d="M 76,20 Q 90,11 104,20 T 132,20 T 160,20 T 184,20" fill="none" stroke="#F4B942" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M 76,43 Q 90,34 104,43 T 132,43 T 160,43 T 184,43" fill="none" stroke="#F4B942" stroke-width="6" stroke-linecap="round"/>
+                  <path d="M 76,66 Q 90,57 104,66 T 132,66 T 160,66 T 184,66" fill="none" stroke="#F4B942" stroke-width="6" stroke-linecap="round"/>
+                  <!-- Thin dark outline wave for contrast -->
+                  <path d="M 76,20 Q 90,11 104,20 T 132,20 T 160,20 T 184,20" fill="none" stroke="#123B4A" stroke-width="1.3" stroke-linecap="round"/>
+                  <path d="M 76,43 Q 90,34 104,43 T 132,43 T 160,43 T 184,43" fill="none" stroke="#123B4A" stroke-width="1.3" stroke-linecap="round"/>
+                  <path d="M 76,66 Q 90,57 104,66 T 132,66 T 160,66 T 184,66" fill="none" stroke="#123B4A" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+                <div class="mt-1">
+                  <div class="text-sm font-extrabold text-nexusNavy">Lipid (Fat / Oil)</div>
+                  <div class="text-[11px] text-nexusGrey">1 Glycerol + 3 attached fatty acid tails</div>
+                </div>
+              </div>
+
+              <!-- Middle Arrow + Enzyme Dropdown -->
+              <div class="md:col-span-3 flex flex-col items-center justify-center gap-1.5 py-1">
+                <div id="scissorBadge-3" class="inline-flex items-center gap-1 text-xs font-bold text-nexusTeal">
+                  <span>✂️ Digestive Catalyst</span>
+                </div>
+                <select id="eq3a" onchange="validatePathwaysLive(false)" class="w-full max-w-[185px] px-3 py-2 rounded-lg border-2 border-nexusBlue bg-white text-xs sm:text-sm font-extrabold text-nexusNavy shadow-sm focus:outline-none focus:ring-2 focus:ring-nexusBlue/30">
+                  <option value="">Choose Enzyme...</option>
+                  <option value="bile">Bile</option>
+                  <option value="lipase">Lipase</option>
+                  <option value="protease">Protease</option>
+                  <option value="amylase">Amylase</option>
+                </select>
+                <svg viewBox="0 0 150 24" class="w-36 h-6 hidden md:block">
+                  <line x1="8" y1="12" x2="134" y2="12" stroke="#17657A" stroke-width="3.2" stroke-linecap="round"/>
+                  <polygon points="132,5 145,12 132,19" fill="#17657A"/>
+                </svg>
+                <div class="md:hidden text-nexusTeal font-extrabold text-base">↓</div>
+              </div>
+
+              <!-- Right Box: Detached Glycerol + 3 Separate Fatty Acid Tails -->
+              <div class="md:col-span-4 bg-white rounded-xl border border-nexusBorder p-3.5 text-center shadow-sm flex flex-col items-center justify-between">
+                <div class="w-full flex items-center justify-between text-[10px] font-bold text-nexusTeal mb-1">
+                  <span class="px-1.5 py-0.5 rounded bg-nexusGreen/30 text-nexusNavy">PRODUCTS</span>
+                  <span>Small &amp; Soluble</span>
+                </div>
+                <svg viewBox="0 0 210 86" class="w-full h-20">
+                  <!-- Detached Glycerol Block -->
+                  <rect x="18" y="12" width="30" height="62" rx="7" fill="#00AFD7" stroke="#123B4A" stroke-width="2"/>
+                  <text x="33" y="45" transform="rotate(-90 33,45)" text-anchor="middle" fill="#FFFFFF" font-size="9.5" font-weight="800">Glycerol</text>
+                  <!-- Plus symbol -->
+                  <text x="64" y="48" text-anchor="middle" fill="#123B4A" font-size="16" font-weight="800">+</text>
+                  <!-- 3 Free Separated Wavy Fatty Acid Tails -->
+                  <path d="M 84,18 Q 98,9 112,18 T 140,18 T 168,18 T 192,18" fill="none" stroke="#C4D600" stroke-width="5.5" stroke-linecap="round"/>
+                  <path d="M 88,43 Q 102,34 116,43 T 144,43 T 172,43 T 196,43" fill="none" stroke="#C4D600" stroke-width="5.5" stroke-linecap="round"/>
+                  <path d="M 84,68 Q 98,59 112,68 T 140,68 T 168,68 T 192,68" fill="none" stroke="#C4D600" stroke-width="5.5" stroke-linecap="round"/>
+                  <path d="M 84,18 Q 98,9 112,18 T 140,18 T 168,18 T 192,18" fill="none" stroke="#123B4A" stroke-width="1.2" stroke-linecap="round"/>
+                  <path d="M 88,43 Q 102,34 116,43 T 144,43 T 172,43 T 196,43" fill="none" stroke="#123B4A" stroke-width="1.2" stroke-linecap="round"/>
+                  <path d="M 84,68 Q 98,59 112,68 T 140,68 T 168,68 T 192,68" fill="none" stroke="#123B4A" stroke-width="1.2" stroke-linecap="round"/>
+                </svg>
+                <div class="mt-1">
+                  <div class="text-sm font-extrabold text-nexusNavy">Glycerol &amp; 3 Fatty Acids</div>
+                  <div class="text-[11px] text-nexusGrey">Detached soluble building blocks</div>
+                </div>
+              </div>
+            </div>
+            <div id="pathwayFeedback-3" class="hidden text-xs font-semibold px-3 py-2 rounded-lg"></div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button onclick="checkEquations()" class="px-5 py-2.5 rounded-lg bg-nexusTeal hover:bg-nexusNavy text-white text-sm font-bold transition shadow-sm">
+            Check All 3 Digestive Pathways
+          </button>
+          <div id="equationsFeedback" class="text-xs sm:text-sm font-semibold"></div>
+        </div>
+      </div>
+
+      <!-- UPGRADED TASK 5.2: Direct Side-by-Side [ ✓ | ✗ ] Segmented Toggle Organ Matrix -->
+      <div class="bg-white rounded-xl border border-nexusBorder p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <span class="text-xs font-bold uppercase text-nexusBlue">Interactive Task 5.2 • Worksheet Table Practice</span>
+            <h3 class="text-lg font-bold text-nexusNavy">Organ Producing Enzyme — Direct Tick (✓) or Cross (✗) Selector</h3>
+            <p class="text-xs sm:text-sm text-nexusGrey">
+              Just like your Revision Mat, the <strong>Amylase</strong> row is completed for you as a worked example. Click <strong>✓</strong> (produced here) or <strong>✗</strong> (not produced here) directly in one click for <strong>Lipase</strong> and <strong>Protease</strong>!
+            </p>
+          </div>
+          <button onclick="resetOrganGrid()" class="text-xs font-semibold text-nexusTeal hover:underline self-start sm:self-auto shrink-0">Reset Table</button>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-nexusBorder">
+          <table class="w-full text-sm text-center border-collapse min-w-[600px]">
+            <thead>
+              <tr class="bg-nexusNavy text-white text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4 text-left">Enzyme</th>
+                <th class="py-3.5 px-3">Salivary Glands</th>
+                <th class="py-3.5 px-3">Stomach</th>
+                <th class="py-3.5 px-3">Pancreas</th>
+                <th class="py-3.5 px-3">Small Intestine</th>
+              </tr>
+            </thead>
+            <tbody id="organGridBody" class="divide-y divide-nexusBorder bg-white">
+              <!-- Generated by JS with Row 1 worked example + segmented [ ✓ | ✗ ] buttons -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <button onclick="checkOrganGrid()" class="px-5 py-2.5 rounded-lg bg-nexusTeal hover:bg-nexusNavy text-white text-sm font-bold transition shadow-sm self-start">
+            Check My Table
+          </button>
+          <div id="organGridFeedback" class="text-xs sm:text-sm font-semibold flex-1"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="switchModule(3)" class="px-4 py-2.5 rounded-xl border border-nexusBorder bg-white text-nexusNavy font-bold text-sm hover:bg-nexusBg transition">← Back</button>
+        <button onclick="switchModule(5)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-nexusBlue hover:bg-nexusTeal text-white font-bold text-sm shadow-sm transition">
+          <span>Continue to Module 6: The Role of Bile</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- MODULE 6: THE DUAL ROLE OF BILE (2.31)     -->
+    <!-- ========================================== -->
+    <section id="module-5" class="module-panel hidden space-y-6">
+      <div class="bg-white rounded-xl border border-nexusBorder p-5 sm:p-6 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-4 border-b border-nexusBorder">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-nexusBlue">Module 6 • Specification 2.31</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-nexusNavy mt-0.5">The Dual Role of Bile in Digestion</h2>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-nexusTeal bg-nexusBg px-3 py-1.5 rounded-lg border border-nexusBorder self-start sm:self-auto">
+            <span>💧 Emulsification & Neutralisation</span>
+          </span>
+        </div>
+
+        <!-- Misconception Callout -->
+        <div class="rounded-xl bg-nexusAmber/15 border-l-4 border-nexusAmber p-4 flex items-start gap-3">
+          <span class="text-lg leading-none mt-0.5">⚠️</span>
+          <div class="text-xs sm:text-sm text-nexusNavy leading-relaxed">
+            <strong class="font-extrabold">Crucial Distinction — Bile is NOT an Enzyme!</strong>
+            Bile is an alkaline liquid <strong>produced in the liver</strong>, <strong>stored in the gall bladder</strong>, and released down the bile duct into the <strong>small intestine</strong>. Bile does <em>not</em> break chemical bonds into fatty acids and glycerol—<strong>lipase</strong> does that! Instead, bile prepares the ideal chemical and physical conditions so lipase (and other small intestine enzymes) can work rapidly.
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Bile Visualiser: WITHOUT Bile vs WITH Bile -->
+      <div class="bg-white rounded-xl border border-nexusBorder p-5 sm:p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-nexusBg p-4 rounded-xl border border-nexusBorder">
+          <div>
+            <h3 class="text-base sm:text-lg font-bold text-nexusNavy">Small Intestine Simulator: Compare Digestion With & Without Bile</h3>
+            <p class="text-xs text-nexusGrey">Toggle bile release from the gall bladder to observe both effects simultaneously.</p>
+          </div>
+          <div class="inline-flex rounded-lg border border-nexusBorder bg-white p-1 shrink-0 self-start sm:self-auto">
+            <button id="btnNoBile" onclick="setBileMode(false)" class="px-3.5 py-1.5 rounded-md text-xs font-bold bg-nexusCoral text-white transition">
+              ✗ Without Bile
+            </button>
+            <button id="btnWithBile" onclick="setBileMode(true)" class="px-3.5 py-1.5 rounded-md text-xs font-bold text-nexusNavy hover:bg-nexusBg transition">
+              ✓ With Bile Added
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+          <!-- Anatomy & Emulsification SVG -->
+          <div class="lg:col-span-7 bg-nexusBg rounded-xl border border-nexusBorder p-4">
+            <svg viewBox="0 0 520 265" class="w-full h-auto bg-white rounded-lg border border-nexusBorder">
+              <!-- Organ Pathway Banner -->
+              <g font-size="11" font-weight="700">
+                <!-- Liver -->
+                <path d="M 22,22 L 118,22 Q 126,22 122,34 L 105,65 Q 98,74 84,72 L 22,62 Z" fill="#8D3B3B" />
+                <text x="68" y="47" text-anchor="middle" fill="#FFFFFF">1. LIVER</text>
+                <text x="68" y="60" text-anchor="middle" fill="#FDE8E8" font-size="9" font-weight="500">(Makes bile)</text>
+
+                <!-- Gall Bladder -->
+                <ellipse cx="155" cy="64" rx="34" ry="18" fill="#5E8C31" />
+                <text x="155" y="62" text-anchor="middle" fill="#FFFFFF" font-size="9.5">2. GALL BLADDER</text>
+                <text x="155" y="73" text-anchor="middle" fill="#ECFCCB" font-size="8.5" font-weight="500">(Stores bile)</text>
+
+                <!-- Stomach Acid incoming -->
+                <rect x="22" y="102" width="118" height="42" rx="10" fill="#FCE7E2" stroke="#E76F51" stroke-width="1.5" />
+                <text x="81" y="120" text-anchor="middle" fill="#123B4A" font-size="10">From Stomach:</text>
+                <text x="81" y="135" text-anchor="middle" fill="#E76F51" font-size="10">Acidic Chyme (pH 2)</text>
+
+                <!-- Ducts -->
+                <path d="M 105,55 L 123,60" stroke="#5E8C31" stroke-width="3" />
+                <path id="bileDuctFlow" d="M 155,82 L 155,135 L 205,135" fill="none" stroke="#DCE5E7" stroke-width="4" stroke-dasharray="5,3" />
+              </g>
+
+              <!-- Duodenum / Small Intestine Reaction Chamber -->
+              <rect id="duodenumBg" x="200" y="22" width="300" height="222" rx="16" fill="#FFF5F2" stroke="#E76F51" stroke-width="2" style="transition: all 0.4s ease;" />
+              <text x="350" y="43" text-anchor="middle" fill="#123B4A" font-size="12" font-weight="800">3. SMALL INTESTINE CHAMBER</text>
+
+              <!-- pH Indicator Pill inside Chamber -->
+              <rect id="chamberPhPill" x="260" y="52" width="180" height="24" rx="12" fill="#E76F51" />
+              <text id="chamberPhText" x="350" y="68" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="700">Acidic pH 2.0 (Lipase Denatured!)</text>
+
+              <!-- WITHOUT BILE: One Giant Fat Globule (Low Surface Area) -->
+              <g id="giantLipidGroup" class="float-anim">
+                <circle cx="350" cy="148" r="52" fill="#F4B942" stroke="#D99B26" stroke-width="3" />
+                <text x="350" y="144" text-anchor="middle" fill="#123B4A" font-size="11" font-weight="800">1 Giant Lipid Globule</text>
+                <text x="350" y="159" text-anchor="middle" fill="#123B4A" font-size="10" font-weight="600">(Small Surface Area)</text>
+                <!-- Few Lipase molecules stuck on outside only -->
+                <circle cx="290" cy="148" r="7" fill="#17657A" />
+                <circle cx="410" cy="148" r="7" fill="#17657A" />
+                <circle cx="350" cy="88" r="7" fill="#17657A" />
+              </g>
+
+              <!-- WITH BILE: Many Tiny Emulsified Droplets (Huge Surface Area) -->
+              <g id="emulsifiedGroup" class="hidden float-anim">
+                <!-- 12 small droplets surrounded by active lipase -->
+                <g fill="#F4B942" stroke="#99AA00" stroke-width="2">
+                  <circle cx="255" cy="112" r="13" /><circle cx="315" cy="108" r="12" /><circle cx="380" cy="112" r="13" /><circle cx="440" cy="110" r="11" />
+                  <circle cx="275" cy="154" r="12" /><circle cx="345" cy="150" r="14" /><circle cx="415" cy="154" r="12" />
+                  <circle cx="255" cy="194" r="11" /><circle cx="315" cy="192" r="13" /><circle cx="385" cy="194" r="12" /><circle cx="445" cy="190" r="12" />
+                </g>
+                <!-- Lots of Lipase icons acting on huge surface area -->
+                <g fill="#00AFD7">
+                  <circle cx="238" cy="112" r="5" /><circle cx="271" cy="112" r="5" />
+                  <circle cx="315" cy="92" r="5" /><circle cx="330" cy="112" r="5" />
+                  <circle cx="380" cy="95" r="5" /><circle cx="396" cy="115" r="5" />
+                  <circle cx="440" cy="95" r="5" /><circle cx="454" cy="114" r="5" />
+                  <circle cx="275" cy="138" r="5" /><circle cx="290" cy="158" r="5" />
+                  <circle cx="327" cy="150" r="5" /><circle cx="363" cy="150" r="5" />
+                  <circle cx="415" cy="138" r="5" /><circle cx="430" cy="158" r="5" />
+                  <circle cx="315" cy="175" r="5" /><circle cx="385" cy="178" r="5" />
+                </g>
+              </g>
+
+              <text id="chamberRateFooter" x="350" y="232" text-anchor="middle" fill="#E76F51" font-size="11" font-weight="800">Lipid Digestion Rate: VERY SLOW</text>
+            </svg>
+          </div>
+
+          <!-- Two-Part Scientific Breakdown Cards -->
+          <div class="lg:col-span-5 space-y-3">
+            <div id="bileCard1" class="p-4 rounded-xl border border-nexusBorder bg-nexusBg transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase text-nexusTeal">Role 1: Chemical pH Control</span>
+                <span id="bileBadge1" class="text-[11px] font-bold px-2 py-0.5 rounded bg-nexusCoral/15 text-nexusCoral">Inactive</span>
+              </div>
+              <h4 class="text-sm sm:text-base font-bold text-nexusNavy mt-1">Neutralises Stomach Acid</h4>
+              <p class="text-xs sm:text-sm text-nexusGrey mt-1 leading-relaxed">
+                Bile is <strong>alkaline</strong>. It neutralises the hydrochloric acid arriving from the stomach, raising the pH to the slightly <strong>alkaline optimum pH (~pH 8)</strong> required by enzymes in the small intestine (lipase, amylase, protease).
+              </p>
+            </div>
+
+            <div id="bileCard2" class="p-4 rounded-xl border border-nexusBorder bg-nexusBg transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-extrabold uppercase text-nexusTeal">Role 2: Physical Surface Area</span>
+                <span id="bileBadge2" class="text-[11px] font-bold px-2 py-0.5 rounded bg-nexusCoral/15 text-nexusCoral">Inactive</span>
+              </div>
+              <h4 class="text-sm sm:text-base font-bold text-nexusNavy mt-1">Emulsifies Lipids</h4>
+              <p class="text-xs sm:text-sm text-nexusGrey mt-1 leading-relaxed">
+                Bile physically breaks large fat globules into thousands of tiny lipid droplets (<strong>emulsification</strong>). This hugely increases the <strong>total surface area</strong> of lipids exposed for <strong>lipase</strong> to digest rapidly into fatty acids and glycerol.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Structured Two-Part Exam Answer Builder & Misconception Check -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Structured Keyword Check -->
+        <div class="bg-white rounded-xl border border-nexusBorder p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <span class="text-xs font-bold uppercase text-nexusBlue">Check 6.1 • Build a 4-Mark Exam Answer</span>
+            <h4 class="text-base font-bold text-nexusNavy mt-1">
+              "Describe the role that bile plays in helping enzymes function effectively."
+            </h4>
+            <p class="text-xs text-nexusGrey mt-1">Select the exact scientific terms to build a full-marks IGCSE answer:</p>
+
+            <div class="mt-3 p-4 rounded-xl bg-nexusBg border border-nexusBorder text-xs sm:text-sm leading-loose text-nexusNavy">
+              1. Bile is an
+              <select id="bileBlank1" class="px-2 py-1 rounded border border-nexusBlue bg-white font-bold">
+                <option value="">[choose...]</option>
+                <option value="acidic">acidic enzyme</option>
+                <option value="alkaline">alkaline liquid</option>
+                <option value="neutral">neutral protein</option>
+              </select>
+              that
+              <select id="bileBlank2" class="px-2 py-1 rounded border border-nexusBlue bg-white font-bold">
+                <option value="">[choose...]</option>
+                <option value="neutralises">neutralises stomach hydrochloric acid</option>
+                <option value="denatures">denatures stomach acid</option>
+                <option value="acidifies">lowers the pH to 1.5</option>
+              </select>
+              to provide the optimum alkaline pH for small intestine enzymes.<br/>
+              2. Bile also
+              <select id="bileBlank3" class="px-2 py-1 rounded border border-nexusBlue bg-white font-bold">
+                <option value="">[choose...]</option>
+                <option value="digests">chemically digests lipids into glucose</option>
+                <option value="emulsifies">emulsifies large lipid globules into tiny droplets</option>
+                <option value="absorbs">absorbs lipids into the stomach wall</option>
+              </select>,
+              which increases the
+              <select id="bileBlank4" class="px-2 py-1 rounded border border-nexusBlue bg-white font-bold">
+                <option value="">[choose...]</option>
+                <option value="temp">kinetic temperature</option>
+                <option value="sa">surface area</option>
+                <option value="active">number of active sites</option>
+              </select>
+              for <strong>lipase</strong> to break lipids down faster.
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <button onclick="checkBileCloze()" class="px-4 py-2 rounded-lg bg-nexusTeal hover:bg-nexusNavy text-white text-xs sm:text-sm font-bold transition shadow-sm">
+              Verify 4-Mark Exam Answer
+            </button>
+            <div id="bileClozeFeedback" class="hidden text-xs sm:text-sm p-3 rounded-lg"></div>
+          </div>
+        </div>
+
+        <!-- Check 6.2: Bile Origin & Misconception MCQ -->
+        <div class="bg-white rounded-xl border border-nexusBorder p-5 shadow-sm flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold uppercase text-nexusBlue">Check 6.2 • Bile vs. Lipase Distinction</span>
+            <h4 class="text-base font-bold text-nexusNavy mt-1">
+              Which statement accurately compares <strong>bile</strong> and <strong>lipase</strong>?
+            </h4>
+            <div class="mt-3 space-y-2" id="mcq-m6q2">
+              <button onclick="answerMCQ('m6q2', 'A', false, 'Careful! Bile is made in the liver and stored in the gall bladder, and emulsification only breaks fat globules into smaller fat droplets—not fatty acids and glycerol.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">A. Bile is an enzyme made in the gall bladder that digests lipids into fatty acids and glycerol.</button>
+              <button onclick="answerMCQ('m6q2', 'B', true, 'Spot on! Bile (made in liver, stored in gall bladder) physically emulsifies lipids into tiny droplets, while lipase (an enzyme from pancreas/small intestine) chemically digests them into fatty acids and glycerol.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">B. Bile (made in the liver, stored in the gall bladder) physically emulsifies lipids; lipase chemically digests lipids into fatty acids and glycerol.</button>
+              <button onclick="answerMCQ('m6q2', 'C', false, 'Bile is alkaline (raises pH), not acidic.')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">C. Lipase emulsifies proteins in the stomach while bile lowers the pH to 2.</button>
+              <button onclick="answerMCQ('m6q2', 'D', false, 'Bile is never denatured like a protein enzyme because bile is not a protein catalyst!')" class="w-full text-left px-3.5 py-2.5 rounded-lg border border-nexusBorder text-sm hover:border-nexusBlue transition">D. Bile and lipase both have active sites made of amino acids.</button>
+            </div>
+          </div>
+          <div id="feedback-m6q2" class="mt-3 hidden text-xs sm:text-sm p-3 rounded-lg"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-between">
+        <button onclick="switchModule(4)" class="px-4 py-2.5 rounded-xl border border-nexusBorder bg-white text-nexusNavy font-bold text-sm hover:bg-nexusBg transition">← Back</button>
+        <button onclick="switchModule(6)" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-nexusTeal hover:bg-nexusNavy text-white font-bold text-sm shadow-sm transition">
+          <span>View Worksheet Readiness Dashboard ★</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+
+
+    <!-- ========================================== -->
+    <!-- MODULE 7: WORKSHEET READINESS DASHBOARD    -->
+    <!-- ========================================== -->
+    <section id="module-6" class="module-panel hidden space-y-6">
+      <div class="bg-white rounded-xl border border-nexusBorder p-6 shadow-sm space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-nexusBorder">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-nexusBlue">Mastery Overview • Edexcel IGCSE Biology</span>
+            <h2 class="text-2xl font-extrabold text-nexusNavy mt-0.5">Enzyme Revision Mat Readiness Dashboard</h2>
+            <p class="text-sm text-nexusGrey mt-1">Review your mastery across every specification point before completing your worksheet independently.</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="resetEntireLesson()" class="px-4 py-2 rounded-lg border border-nexusBorder text-xs font-bold text-nexusGrey hover:text-nexusCoral hover:border-nexusCoral transition">
+              Reset All Progress
+            </button>
+          </div>
+        </div>
+
+        <!-- Overall Readiness Banner -->
+        <div id="readinessBanner" class="p-5 rounded-xl bg-nexusBg border border-nexusBorder flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="space-y-1">
+            <div class="text-xs font-bold uppercase text-nexusTeal">Overall Mastery Score</div>
+            <div id="summaryBigScore" class="text-2xl sm:text-3xl font-extrabold text-nexusNavy">0 / 15 Checks Completed (0%)</div>
+            <p id="summaryEncouragement" class="text-xs sm:text-sm text-nexusGrey">
+              Complete the interactive checks in Modules 1–6 to verify you are 100% ready for your Enzyme Revision Mat!
+            </p>
+          </div>
+          <div class="px-4 py-3 rounded-xl bg-nexusNavy text-white text-center shrink-0">
+            <div class="text-[11px] uppercase tracking-wider text-nexusBlue font-bold">Total Earned</div>
+            <div id="summaryXp" class="text-2xl font-extrabold">0 XP</div>
+          </div>
+        </div>
+
+        <!-- 6 Specification Cards Breakdown -->
+        <div id="specBreakdownGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Self-Study Final Checklist before starting paper worksheet -->
+        <div class="rounded-xl bg-nexusBlue/10 border border-nexusBlue/30 p-5 space-y-3">
+          <h3 class="text-base font-extrabold text-nexusNavy">📝 Final Top-Marks Checklist for Your Revision Mat</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs sm:text-sm text-nexusNavy">
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-nexusTeal">✓</span>
+              <span>Always write <strong>"denatured"</strong> (active site changes shape permanently)—never write that enzymes "die".</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-nexusTeal">✓</span>
+              <span>Sketch temperature curves <strong>asymmetrically</strong>: steady rise to ~37°C optimum, steep drop after peak.</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-nexusTeal">✓</span>
+              <span>Remember a <strong>+10°C increase</strong> <em>may increase or decrease</em> rate depending on starting temperature.</span>
+            </div>
+            <div class="flex items-start gap-2">
+              <span class="font-bold text-nexusTeal">✓</span>
+              <span>Include <strong>both</strong> roles of bile: 1) neutralises stomach HCl (alkaline pH), 2) emulsifies lipids (larger surface area).</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-nexusBorder bg-white py-4 px-4 sm:px-6 mt-8">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-nexusGrey">
+      <span>Edexcel IGCSE Biology Self-Study Companion • Topics 2.10, 2.11, 2.12, 2.13, 2.29 & 2.31</span>
+      <span>Interactive Mastery Mode • Built for Independent Worksheet Preparation</span>
+    </div>
+  </footer>
+
+  <!-- ========================================== -->
+  <!-- VANILLA JAVASCRIPT APPLICATION LOGIC       -->
+  <!-- ========================================== -->
+  <script>
+    // ---------------------------------------------------------
+    // GLOBAL LESSON STATE, NAVIGATION & MASTERY TRACKING
+    // ---------------------------------------------------------
+    const TOTAL_CHECKS = 15;
+
+    const state = {
+      currentModule: 0,
+      completedChecks: new Set(),
+      moduleChecks: {
+        0: ['m1_labels', 'm1q1', 'm1q2'],
+        1: ['m2q1', 'm2_curve'],
+        2: ['m3_lab', 'm3q1', 'm3q2'],
+        3: ['m4q1', 'm4q2', 'm4q3'],
+        4: ['m5_eq', 'm5_grid'],
+        5: ['m6_cloze', 'm6q2']
+      },
+      specMeta: [
+        {
+          mod: 0,
+          code: 'Spec 2.10',
+          title: 'Biological Catalysts & Lock-and-Key',
+          desc: 'Enzymes as protein catalysts, active site specificity, enzyme–substrate complexes, and 3-stage reaction labelling.'
+        },
+        {
+          mod: 1,
+          code: 'Spec 2.11',
+          title: 'Temperature & Denaturation',
+          desc: 'Kinetic energy, collision frequency, optimum temperature (~37°C), and asymmetric denaturation curves.'
+        },
+        {
+          mod: 2,
+          code: 'Spec 2.12',
+          title: 'Core Practical: Amylase & Temperature',
+          desc: 'Spotting tile iodine test for starch disappearance, temperature equilibration, and fair-test control variables.'
+        },
+        {
+          mod: 3,
+          code: 'Spec 2.13',
+          title: 'Effect of pH on Active Sites',
+          desc: 'Optimum pH curves across digestive organs, stomach hydrochloric acid, and active site denaturation.'
+        },
+        {
+          mod: 4,
+          code: 'Spec 2.29',
+          title: 'Digestive Enzymes & Organ Matrix',
+          desc: 'Amylase/maltase, protease, and lipase breakdown equations plus organ production sites.'
+        },
+        {
+          mod: 5,
+          code: 'Spec 2.31',
+          title: 'The Dual Role of Bile',
+          desc: 'Alkaline neutralisation of stomach acid and physical emulsification of lipids to increase surface area.'
+        }
+      ]
+    };
+
+    function switchModule(idx) {
+      state.currentModule = idx;
+      document.querySelectorAll('.module-panel').forEach((panel, i) => {
+        panel.classList.toggle('hidden', i !== idx);
+      });
+
+      for (let i = 0; i <= 6; i++) {
+        const tab = document.getElementById(`navTab-${i}`);
+        if (!tab) continue;
+        if (i === idx) {
+          tab.className = 'nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-bold tab-transition bg-nexusTeal text-white shadow-sm flex items-center gap-1.5';
+        } else {
+          tab.className = 'nav-tab shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold tab-transition bg-nexusBg text-nexusGrey hover:text-nexusNavy border border-nexusBorder flex items-center gap-1.5';
+        }
+      }
+
+      if (idx === 1) {
+        setTimeout(resizeTempCanvas, 30);
+      }
+      if (idx === 6) {
+        renderSummaryDashboard();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function markCheckComplete(checkId) {
+      if (!state.completedChecks.has(checkId)) {
+        state.completedChecks.add(checkId);
+        updateProgressUI();
+      }
+    }
+
+    function updateProgressUI() {
+      const done = state.completedChecks.size;
+      const pct = Math.round((done / TOTAL_CHECKS) * 100);
+      const xp = done * 100;
+
+      const progText = document.getElementById('progressText');
+      const progBar = document.getElementById('progressBar');
+      const xpEl = document.getElementById('xpCounter');
+
+      if (progText) progText.textContent = `${pct}% (${done} / ${TOTAL_CHECKS} Checks)`;
+      if (progBar) progBar.style.width = `${pct}%`;
+      if (xpEl) xpEl.textContent = `${xp} XP`;
+
+      // Update per-module completion dot badges
+      for (let m = 0; m <= 5; m++) {
+        const badge = document.getElementById(`badge-${m}`);
+        if (!badge) continue;
+        const checks = state.moduleChecks[m];
+        const doneCount = checks.filter(c => state.completedChecks.has(c)).length;
+        if (doneCount === checks.length) {
+          badge.className = 'w-2.5 h-2.5 rounded-full bg-nexusGreen ring-2 ring-white/70';
+        } else if (doneCount > 0) {
+          badge.className = 'w-2 h-2 rounded-full bg-nexusAmber';
+        } else {
+          badge.className = state.currentModule === m
+            ? 'w-2 h-2 rounded-full bg-white/40'
+            : 'w-2 h-2 rounded-full bg-nexusBorder';
+        }
+      }
+    }
+
+    function answerMCQ(qId, choice, isCorrect, explanation) {
+      const container = document.getElementById(`mcq-${qId}`);
+      const fb = document.getElementById(`feedback-${qId}`);
+      if (!container || !fb) return;
+
+      const buttons = container.querySelectorAll('button');
+      buttons.forEach(btn => {
+        btn.classList.remove('border-nexusGreen', 'bg-nexusGreen/20', 'border-nexusCoral', 'bg-nexusCoral/15', 'font-bold');
+        if (btn.textContent.trim().startsWith(choice + '.')) {
+          if (isCorrect) {
+            btn.classList.add('border-nexusGreen', 'bg-nexusGreen/20', 'font-bold');
+          } else {
+            btn.classList.add('border-nexusCoral', 'bg-nexusCoral/15', 'font-bold');
+          }
+        }
+      });
+
+      fb.classList.remove('hidden');
+      if (isCorrect) {
+        fb.className = 'mt-3 text-xs sm:text-sm p-3 rounded-lg bg-nexusGreen/25 border border-nexusGreen text-nexusNavy font-medium';
+        fb.innerHTML = `<strong>✓ Correct!</strong> ${explanation}`;
+        markCheckComplete(qId);
+      } else {
+        fb.className = 'mt-3 text-xs sm:text-sm p-3 rounded-lg bg-nexusCoral/15 border border-nexusCoral text-nexusNavy font-medium';
+        fb.innerHTML = `<strong>✗ Not quite:</strong> ${explanation}`;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // MODULE 1: LOCK & KEY SPECIFICITY, ANIMATION & LABELLING
+    // ---------------------------------------------------------
+    function testSpecificity(type) {
+      const piece = document.getElementById('specTestPiece');
+      const goodShape = document.getElementById('specShapeGood');
+      const badShape = document.getElementById('specShapeBad');
+      const fb = document.getElementById('specificityFeedback');
+
+      piece.setAttribute('transform', 'translate(0, 0)');
+
+      if (type === 'good') {
+        goodShape.classList.remove('hidden');
+        badShape.classList.add('hidden');
+        setTimeout(() => {
+          piece.setAttribute('transform', 'translate(0, 50)');
+        }, 60);
+        fb.className = 'text-xs text-nexusTeal font-semibold leading-snug';
+        fb.innerHTML = '✓ <strong>Complementary Fit!</strong> This "Good Substrate" matches the exact 3D contours of the active site, forming an enzyme–substrate complex.';
+      } else {
+        goodShape.classList.add('hidden');
+        badShape.classList.remove('hidden');
+        setTimeout(() => {
+          piece.setAttribute('transform', 'translate(0, 32)');
+          setTimeout(() => piece.setAttribute('transform', 'translate(0, 8)'), 380);
+        }, 60);
+        fb.className = 'text-xs text-nexusCoral font-semibold leading-snug';
+        fb.innerHTML = '✗ <strong>Rejected!</strong> This "Bad Substrate" is not complementary to the active site, so it cannot bind and no reaction occurs.';
+      }
+    }
+
+    let animRunning = false;
+    function playLockKeyAnimation() {
+      if (animRunning) return;
+      animRunning = true;
+
+      const s1 = document.getElementById('animStage1Sub');
+      const s2Ring = document.getElementById('stage2Highlight');
+      const s3 = document.getElementById('animStage3Prod');
+      const caption = document.getElementById('animCaption');
+
+      // Reset initial positions
+      s1.style.transform = 'translateY(-14px)';
+      s2Ring.style.opacity = '0';
+      s3.style.transform = 'translateY(18px)';
+
+      caption.innerHTML = '<strong>Stage 1:</strong> The complementary <strong>substrate</strong> approaches and collides with the enzyme\'s <strong>active site</strong>...';
+
+      setTimeout(() => {
+        s1.style.transform = 'translateY(26px)';
+      }, 200);
+
+      setTimeout(() => {
+        s1.style.transform = 'translateY(0px)';
+        s2Ring.style.opacity = '1';
+        caption.innerHTML = '<strong>Stage 2:</strong> Substrate binds tightly inside the active site, forming a temporary <strong>enzyme–substrate complex</strong>!';
+      }, 1100);
+
+      setTimeout(() => {
+        s2Ring.style.opacity = '0';
+        s3.style.transform = 'translateY(-12px)';
+        caption.innerHTML = '<strong>Stage 3:</strong> Chemical bonds break, releasing two <strong>products</strong>. Notice the <strong>enzyme</strong> is completely unchanged and ready to reuse!';
+      }, 2300);
+
+      setTimeout(() => {
+        s3.style.transform = 'translateY(0px)';
+        animRunning = false;
+      }, 3200);
+    }
+
+    // Diagram Labelling Challenge (6 numbered slots, 'Enzyme' appears x2)
+    const INITIAL_KEYWORDS = [
+      { id: 'kw1', text: 'Substrate' },
+      { id: 'kw2', text: 'Active Site' },
+      { id: 'kw3', text: 'Enzyme' },
+      { id: 'kw4', text: 'Enzyme-substrate complex' },
+      { id: 'kw5', text: 'Products' },
+      { id: 'kw6', text: 'Enzyme' }
+    ];
+
+    const EXPECTED_SLOT_ANSWERS = {
+      1: 'Substrate',
+      2: 'Active Site',
+      3: 'Enzyme',
+      4: 'Enzyme-substrate complex',
+      5: 'Products',
+      6: 'Enzyme'
+    };
+
+    const SLOT_DESCRIPTIONS = {
+      1: 'Incoming molecule (Stage 1)',
+      2: 'Shaped pocket / cleft',
+      3: 'Catalyst before reaction',
+      4: 'Joined middle structure (Stage 2)',
+      5: 'Released smaller pieces (Stage 3)',
+      6: 'Unchanged catalyst at end'
+    };
+
+    let selectedKeywordId = null;
+    let slotAssignments = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
+
+    function initLabelChallenge() {
+      selectedKeywordId = null;
+      slotAssignments = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
+      renderLabelChallenge();
+    }
+
+    function selectKeywordChip(kwId) {
+      selectedKeywordId = (selectedKeywordId === kwId) ? null : kwId;
+      renderLabelChallenge();
+    }
+
+    function clickLabelSlot(slotNum) {
+      const fb = document.getElementById('labelFeedback');
+      if (fb) fb.textContent = '';
+
+      if (selectedKeywordId) {
+        // Place selected chip into this slot
+        slotAssignments[slotNum] = selectedKeywordId;
+        selectedKeywordId = null;
+      } else if (slotAssignments[slotNum]) {
+        // Clicking an already-filled slot returns its chip to the bank
+        slotAssignments[slotNum] = null;
+      }
+      renderLabelChallenge();
+    }
+
+    function renderLabelChallenge(validationResults = null) {
+      const usedIds = new Set(Object.values(slotAssignments).filter(Boolean));
+      const bankEl = document.getElementById('wordBank');
+      const slotsEl = document.getElementById('labelSlotsContainer');
+      if (!bankEl || !slotsEl) return;
+
+      bankEl.innerHTML = INITIAL_KEYWORDS.map(kw => {
+        const isUsed = usedIds.has(kw.id);
+        const isSelected = selectedKeywordId === kw.id;
+        if (isUsed) {
+          return `<button type="button" disabled class="px-3 py-1.5 rounded-lg text-xs font-bold border border-nexusBorder bg-nexusBg text-nexusGrey/40 line-through cursor-not-allowed">${kw.text}</button>`;
+        }
+        return `<button type="button" onclick="selectKeywordChip('${kw.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition shadow-sm ${
+          isSelected
+            ? 'bg-nexusBlue text-white border-nexusBlue ring-2 ring-nexusBlue/30'
+            : 'bg-white text-nexusNavy border-nexusBorder hover:border-nexusBlue'
+        }">${kw.text}</button>`;
+      }).join('');
+
+      slotsEl.innerHTML = [1, 2, 3, 4, 5, 6].map(num => {
+        const assignedId = slotAssignments[num];
+        const kwObj = INITIAL_KEYWORDS.find(k => k.id === assignedId);
+        let borderStyle = 'border-nexusBorder bg-nexusBg';
+        if (selectedKeywordId && !kwObj) {
+          borderStyle = 'border-nexusBlue/60 bg-nexusBlue/5 active-target';
+        }
+        if (validationResults) {
+          borderStyle = validationResults[num]
+            ? 'border-nexusGreen bg-nexusGreen/20'
+            : 'border-nexusCoral bg-nexusCoral/15';
+        }
+
+        return `
+          <button type="button" onclick="clickLabelSlot(${num})" class="label-slot text-left p-3 rounded-xl border-2 ${borderStyle} flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-6 h-6 rounded-full bg-nexusNavy text-white text-xs font-extrabold flex items-center justify-center shrink-0">${num}</span>
+              <div class="truncate">
+                <div class="text-xs sm:text-sm font-extrabold text-nexusNavy truncate">
+                  ${kwObj ? kwObj.text : '<span class="text-nexusGrey font-medium italic">Click to place label...</span>'}
+                </div>
+                <div class="text-[11px] text-nexusGrey truncate">${SLOT_DESCRIPTIONS[num]}</div>
+              </div>
+            </div>
+            ${kwObj ? '<span class="text-xs text-nexusGrey hover:text-nexusCoral font-bold shrink-0" title="Clear slot">✕</span>' : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function resetLabels() {
+      const fb = document.getElementById('labelFeedback');
+      if (fb) fb.textContent = '';
+      initLabelChallenge();
+    }
+
+    function checkDiagramLabels() {
+      const results = {};
+      let correctCount = 0;
+
+      for (let num = 1; num <= 6; num++) {
+        const assignedId = slotAssignments[num];
+        const kwObj = INITIAL_KEYWORDS.find(k => k.id === assignedId);
+        const isOk = Boolean(kwObj && kwObj.text === EXPECTED_SLOT_ANSWERS[num]);
+        results[num] = isOk;
+        if (isOk) correctCount++;
+      }
+
+      renderLabelChallenge(results);
+
+      const fb = document.getElementById('labelFeedback');
+      if (correctCount === 6) {
+        fb.className = 'text-xs sm:text-sm font-bold text-nexusNavy bg-nexusGreen/25 border border-nexusGreen px-3.5 py-2 rounded-lg';
+        fb.textContent = '✓ All 6/6 diagram labels correct! Notice how "Enzyme" is labelled at both Stage 1 and Stage 3 because catalysts remain unchanged.';
+        markCheckComplete('m1_labels');
+      } else {
+        fb.className = 'text-xs sm:text-sm font-bold text-nexusCoral bg-nexusCoral/15 border border-nexusCoral px-3.5 py-2 rounded-lg';
+        fb.textContent = `✗ ${correctCount}/6 correct. Click any coral-highlighted box to clear it, then select the right keyword chip!`;
+      }
+    }
+
+    // ---------------------------------------------------------
+    // MODULE 2: TEMPERATURE SIMULATOR & ASYMMETRIC RATE CURVE
+    // ---------------------------------------------------------
+    let currentSimTemp = 37;
+    let tempParticles = [];
+    let tempCanvas = null;
+    let tempCtx = null;
+
+    // Asymmetric enzyme rate function (0..100%) peaking at 37°C, dropping steeply to 0% by 60°C
+    function calcTempRate(t) {
+      const temp = Number(t);
+      if (temp <= 37) {
+        // Smooth rise from ~8% at 0°C to 100% at 37°C
+        const norm = temp / 37;
+        return Math.round(8 + 92 * Math.pow(norm, 1.45));
+      } else if (temp >= 60) {
+        return 0;
+      } else {
+        // Steep asymmetric denaturation drop from 37°C to 60°C
+        const dropNorm = (temp - 37) / (60 - 37);
+        const val = 100 * Math.exp(-4.2 * Math.pow(dropNorm, 2.1));
+        return val < 1.5 ? 0 : Math.round(val);
+      }
+    }
+
+    function buildTempGraphCurve() {
+      const pathEl = document.getElementById('tempCurvePath');
+      const areaEl = document.getElementById('tempCurveArea');
+      if (!pathEl || !areaEl) return;
+
+      const pts = [];
+      for (let t = 0; t <= 70; t++) {
+        const x = (48 + t * 4.35).toFixed(1);
+        const rate = calcTempRate(t);
+        const y = (185 - (rate / 100) * 155).toFixed(1);
+        pts.push(`${x},${y}`);
+      }
+
+      const dLine = 'M ' + pts.join(' L ');
+      const dArea = `${dLine} L ${(48 + 70 * 4.35).toFixed(1)},185 L 48,185 Z`;
+      pathEl.setAttribute('d', dLine);
+      areaEl.setAttribute('d', dArea);
+    }
+
+    function initTempCanvas() {
+      tempCanvas = document.getElementById('tempCanvas');
+      if (!tempCanvas) return;
+      tempCtx = tempCanvas.getContext('2d');
+      resizeTempCanvas();
+
+      tempParticles = [];
+      // 4 larger Enzyme particles
+      for (let i = 0; i < 4; i++) {
+        tempParticles.push({
+          kind: 'enzyme',
+          x: 50 + i * 70,
+          y: 60 + (i % 2) * 85,
+          vx: (Math.random() - 0.5) * 1.6,
+          vy: (Math.random() - 0.5) * 1.6,
+          r: 18,
+          angle: Math.random() * Math.PI * 2,
+          flash: 0
+        });
+      }
+      // 14 smaller Substrate particles
+      for (let i = 0; i < 14; i++) {
+        tempParticles.push({
+          kind: 'substrate',
+          x: 25 + Math.random() * 250,
+          y: 25 + Math.random() * 160,
+          vx: (Math.random() - 0.5) * 2.4,
+          vy: (Math.random() - 0.5) * 2.4,
+          r: 6.5
+        });
+      }
+    }
+
+    function resizeTempCanvas() {
+      if (!tempCanvas) return;
+      const rect = tempCanvas.parentElement.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        tempCanvas.width = rect.width;
+        tempCanvas.height = rect.height;
+      }
+    }
+
+    function updateTempSim(val) {
+      currentSimTemp = Number(val);
+      const rate = calcTempRate(currentSimTemp);
+
+      const tempReadout = document.getElementById('tempReadout');
+      const rateReadout = document.getElementById('rateReadout');
+      const stateReadout = document.getElementById('stateReadout');
+      const explainBox = document.getElementById('tempExplanationBox');
+      const cursorLine = document.getElementById('tempCursorLine');
+      const cursorDot = document.getElementById('tempCursorDot');
+
+      let labelSuffix = '';
+      if (currentSimTemp >= 35 && currentSimTemp <= 39) labelSuffix = ' (Optimum)';
+      else if (currentSimTemp < 15) labelSuffix = ' (Low Kinetic Energy)';
+      else if (currentSimTemp >= 45) labelSuffix = ' (Denaturing!)';
+
+      if (tempReadout) tempReadout.textContent = `${currentSimTemp}°C${labelSuffix}`;
+      if (rateReadout) rateReadout.textContent = `${rate}%`;
+
+      if (stateReadout && explainBox) {
+        if (currentSimTemp < 35) {
+          stateReadout.textContent = 'Intact (Slow Collisions)';
+          stateReadout.className = 'text-xs font-extrabold text-nexusBlue mt-0.5';
+          explainBox.innerHTML = `At <strong>${currentSimTemp}°C</strong>, enzyme active sites are completely intact, but molecules have <strong>low kinetic energy</strong>. They move slowly and collide less frequently, forming fewer enzyme–substrate complexes per second.`;
+        } else if (currentSimTemp <= 41) {
+          stateReadout.textContent = 'Intact & Optimal';
+          stateReadout.className = 'text-xs font-extrabold text-nexusTeal mt-0.5';
+          explainBox.innerHTML = `At <strong>${currentSimTemp}°C (Optimum Temperature)</strong>, molecules move rapidly with high kinetic energy while active sites remain intact—giving the <strong>maximum frequency of successful collisions</strong> and enzyme–substrate complexes!`;
+        } else if (currentSimTemp < 60) {
+          stateReadout.textContent = 'Denaturing Rapidly';
+          stateReadout.className = 'text-xs font-extrabold text-nexusAmber mt-0.5';
+          explainBox.innerHTML = `At <strong>${currentSimTemp}°C</strong>, violent heat vibrations are breaking internal bonds in the enzyme protein. Many <strong>active sites are changing shape (denaturing)</strong>, so substrates bounce off without reacting.`;
+        } else {
+          stateReadout.textContent = 'Fully Denatured';
+          stateReadout.className = 'text-xs font-extrabold text-nexusCoral mt-0.5';
+          explainBox.innerHTML = `At <strong>${currentSimTemp}°C</strong>, all enzyme molecules are <strong>completely denatured</strong>. Even though kinetic energy is very high, the active sites have permanently lost their complementary shape—rate is <strong>0%</strong>.`;
+        }
+      }
+
+      const cx = (48 + currentSimTemp * 4.35).toFixed(1);
+      const cy = (185 - (rate / 100) * 155).toFixed(1);
+      if (cursorLine) {
+        cursorLine.setAttribute('x1', cx);
+        cursorLine.setAttribute('x2', cx);
+        cursorLine.setAttribute('y1', cy);
+      }
+      if (cursorDot) {
+        cursorDot.setAttribute('cx', cx);
+        cursorDot.setAttribute('cy', cy);
+      }
+    }
+
+    function animateTempChamber() {
+      if (tempCtx && tempCanvas && tempCanvas.width > 0) {
+        const w = tempCanvas.width;
+        const h = tempCanvas.height;
+        tempCtx.clearRect(0, 0, w, h);
+
+        // Speed scales with kinetic energy (temperature)
+        const speedMult = 0.25 + (currentSimTemp / 70) * 2.35;
+        const isDenatured = currentSimTemp >= 46;
+        const isFullyDenatured = currentSimTemp >= 60;
+
+        // Update positions
+        for (const p of tempParticles) {
+          p.x += p.vx * speedMult;
+          p.y += p.vy * speedMult;
+
+          if (p.x < p.r) { p.x = p.r; p.vx *= -1; }
+          if (p.x > w - p.r) { p.x = w - p.r; p.vx *= -1; }
+          if (p.y < p.r) { p.y = p.r; p.vy *= -1; }
+          if (p.y > h - p.r) { p.y = h - p.r; p.vy *= -1; }
+
+          if (p.kind === 'enzyme') {
+            p.angle += 0.01 * speedMult;
+            if (p.flash > 0) p.flash--;
+          }
+        }
+
+        // Check substrate-enzyme collisions
+        const enzymes = tempParticles.filter(p => p.kind === 'enzyme');
+        const substrates = tempParticles.filter(p => p.kind === 'substrate');
+
+        for (const e of enzymes) {
+          for (const s of substrates) {
+            const dx = s.x - e.x;
+            const dy = s.y - e.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < e.r + s.r) {
+              // Simple elastic bounce
+              s.vx = (dx / (dist || 1)) * 1.8;
+              s.vy = (dy / (dist || 1)) * 1.8;
+              if (!isFullyDenatured && (!isDenatured || Math.random() > 0.65)) {
+                e.flash = 12;
+              }
+            }
+          }
+        }
+
+        // Draw substrates
+        for (const s of substrates) {
+          tempCtx.beginPath();
+          tempCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          tempCtx.fillStyle = '#00AFD7';
+          tempCtx.fill();
+          tempCtx.strokeStyle = '#123B4A';
+          tempCtx.lineWidth = 1.2;
+          tempCtx.stroke();
+        }
+
+        // Draw enzymes (Pac-Man style active site cleft when intact; warped blob when denatured)
+        for (const e of enzymes) {
+          tempCtx.save();
+          tempCtx.translate(e.x, e.y);
+          tempCtx.rotate(e.angle);
+
+          if (e.flash > 0) {
+            tempCtx.beginPath();
+            tempCtx.arc(0, 0, e.r + 5, 0, Math.PI * 2);
+            tempCtx.strokeStyle = '#C4D600';
+            tempCtx.lineWidth = 3;
+            tempCtx.stroke();
+          }
+
+          tempCtx.beginPath();
+          if (!isDenatured) {
+            // Crisp active-site mouth opening
+            tempCtx.arc(0, 0, e.r, 0.42, Math.PI * 2 - 0.42);
+            tempCtx.lineTo(0, 0);
+            tempCtx.closePath();
+            tempCtx.fillStyle = '#17657A';
+          } else {
+            // Warped irregular denatured shape with collapsed active site
+            tempCtx.ellipse(0, 0, e.r * 1.15, e.r * 0.72, 0.3, 0, Math.PI * 2);
+            tempCtx.fillStyle = isFullyDenatured ? '#E76F51' : '#D9822B';
+          }
+          tempCtx.fill();
+          tempCtx.strokeStyle = '#123B4A';
+          tempCtx.lineWidth = 1.5;
+          tempCtx.stroke();
+          tempCtx.restore();
+        }
+      }
+      requestAnimationFrame(animateTempChamber);
+    }
+
+    function checkCurveBuilder() {
+      const p1 = document.getElementById('curvePart1').value;
+      const p2 = document.getElementById('curvePart2').value;
+      const p3 = document.getElementById('curvePart3').value;
+      const fb = document.getElementById('curveBuilderFeedback');
+      fb.classList.remove('hidden');
+
+      if (p1 === 'rise' && p2 === 'optimum' && p3 === 'steep') {
+        fb.className = 'text-xs sm:text-sm p-3 rounded-lg bg-nexusGreen/25 border border-nexusGreen text-nexusNavy font-medium';
+        fb.innerHTML = '<strong>✓ Perfect Graph Plan!</strong> Your worksheet sketch will earn full marks: steady rise (kinetic energy & collisions) → peak at ~37°C (optimum) → steep asymmetric drop to zero (active site denaturation).';
+        markCheckComplete('m2_curve');
+      } else if (p3 === 'die') {
+        fb.className = 'text-xs sm:text-sm p-3 rounded-lg bg-nexusAmber/20 border border-nexusAmber text-nexusNavy font-medium';
+        fb.innerHTML = '<strong>⚠️ Exam Trap Alert!</strong> Never say enzymes "die"! Choose the option explaining that active sites rapidly <strong>denature</strong> (change shape).';
+      } else {
+        fb.className = 'text-xs sm:text-sm p-3 rounded-lg bg-nexusCoral/15 border border-nexusCoral text-nexusNavy font-medium';
+        fb.innerHTML = '<strong>✗ Check all 3 parts of your curve plan:</strong> Think about kinetic energy up to 37°C, the optimum peak, and rapid active site denaturation above 45°C.';
+      }
+    }
+
+    // ---------------------------------------------------------
+    // MODULE 3: CORE PRACTICAL SPOTTING TILE LAB (SPEC 2.12)
+    // ---------------------------------------------------------
+    const LAB_ENDPOINTS = {
+      20: 240, // Starch gone at 240s
+      30: 120, // Starch gone at 120s
+      37: 60,  // Starch gone at 60s (Optimum!)
+      50: 270, // Partial denaturation slows breakdown
+      65: Infinity // Denatured — starch never digested
+    };
+
+    let currentLabTemp = 37;
+    let labSamplingTimer = null;
+    const testedTemps = new Set();
+    let loggedResults = {};
+
+    function initSpottingTile() {
+      renderEmptyTileWells();
+      renderLabResultsTable();
+    }
+
+    function renderEmptyTileWells() {
+      const grid = document.getElementById('spottingTileGrid');
+      if (!grid) return;
+      const wells = [];
+      for (let i = 1; i <= 10; i++) {
+        const sec = i * 30;
+        wells.push(`
+          <div class="flex flex-col items-center gap-1">
+            <div id="well-${sec}" class="iodine-well w-11 h-11 sm:w-12 sm:h-12 rounded-full border border-nexusBorder flex items-center justify-center text-[10px] font-bold text-white" style="background-color: #E8A85A;">
+            </div>
+            <span class="text-[11px] font-bold text-nexusGrey">${sec}s</span>
+          </div>
+        `);
+      }
+      grid.innerHTML = wells.join('');
+    }
+
+    function selectLabTemp(temp) {
+      if (labSamplingTimer) {
+        clearInterval(labSamplingTimer);
+        labSamplingTimer = null;
+      }
+      currentLabTemp = temp;
+      document.getElementById('currentLabTempLabel').textContent = `${temp}°C`;
+      document.getElementById('labTimerBadge').textContent = 'Ready to sample';
+
+      document.querySelectorAll('.lab-temp-btn').forEach(btn => {
+        const btnTemp = Number(btn.getAttribute('data-temp'));
+        if (btnTemp === temp) {
+          btn.className = 'lab-temp-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border border-nexusBlue bg-nexusBlue text-white shadow-sm transition';
+        } else {
+          btn.className = 'lab-temp-btn px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold border border-nexusBorder bg-white text-nexusNavy hover:border-nexusBlue transition';
+        }
+      });
+
+      renderEmptyTileWells();
+    }
+
+    function runSpottingTileTrial() {
+      if (labSamplingTimer) {
+        clearInterval(labSamplingTimer);
+        labSamplingTimer = null;
+      }
+      renderEmptyTileWells();
+
+      const endpoint = LAB_ENDPOINTS[currentLabTemp];
+      const badge = document.getElementById('labTimerBadge');
+      const summary = document.getElementById('labTrialSummary');
+      let step = 0;
+
+      badge.textContent = `Sampling at ${currentLabTemp}°C...`;
+
+      labSamplingTimer = setInterval(() => {
+        step++;
+        const sec = step * 30;
+        const well = document.getElementById(`well-${sec}`);
+        const starchGone = sec >= endpoint;
+
+        if (well) {
+          well.style.backgroundColor = starchGone ? '#D9822B' : '#1B243B';
+          well.style.transform = 'scale(1.1)';
+          well.textContent = starchGone ? '−' : '+';
+          setTimeout(() => { well.style.transform = 'scale(1)'; }, 160);
+        }
+        badge.textContent = `t = ${sec}s sampled`;
+
+        if (step >= 10) {
+          clearInterval(labSamplingTimer);
+          labSamplingTimer = null;
+
+          testedTemps.add(currentLabTemp);
+          loggedResults[currentLabTemp] = endpoint;
+          renderLabResultsTable();
+
+          if (endpoint === Infinity) {
+            badge.textContent = 'Trial Complete: Starch NEVER digested';
+            summary.innerHTML = `At <strong>65°C</strong>, all 10 wells turned <strong>blue-black (+)</strong>! Amylase rapidly <strong>denatured</strong>, so starch remained undigested even after 300s (Relative rate = <strong>0</strong>).`;
+          } else {
+            const relRate = (1000 / endpoint).toFixed(1);
+            badge.textContent = `Starch gone at ${endpoint}s!`;
+            summary.innerHTML = `At <strong>${currentLabTemp}°C</strong>, iodine stayed <strong>brown-orange (−)</strong> at <strong>${endpoint} seconds</strong> (Relative rate = <strong>${relRate}</strong>). ${
+              testedTemps.size < 3
+                ? `<span class="text-nexusTeal font-bold">Test ${3 - testedTemps.size} more temperature${3 - testedTemps.size === 1 ? '' : 's'} to complete your practical log!</span>`
+                : '<span class="text-nexusTeal font-bold">✓ Practical investigation mastery unlocked!</span>'
+            }`;
+          }
+
+          if (testedTemps.size >= 3) {
+            markCheckComplete('m3_lab');
+          }
+        }
+      }, 190);
+    }
+
+    function renderLabResultsTable() {
+      const tbody = document.getElementById('labResultsBody');
+      if (!tbody) return;
+      const temps = Object.keys(loggedResults).map(Number).sort((a, b) => a - b);
+
+      if (temps.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="3" class="py-4 px-3 text-center text-nexusGrey italic">No trials recorded yet. Run a water bath trial!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = temps.map(t => {
+        const ep = loggedResults[t];
+        const timeStr = ep === Infinity ? '&gt;300s (Denatured)' : `${ep} s`;
+        const rateStr = ep === Infinity ? '0.0' : (1000 / ep).toFixed(1);
+        const highlight = t === 37 ? 'bg-nexusGreen/15 font-bold' : '';
+        return `
+          <tr class="${highlight}">
+            <td class="py-2 px-3 font-bold text-nexusNavy">${t}°C</td>
+            <td class="py-2 px-3 text-nexusNavy">${timeStr}</td>
+            <td class="py-2 px-3 font-bold text-nexusTeal">${rateStr}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function resetLabTable() {
+      if (labSamplingTimer) {
+        clearInterval(labSamplingTimer);
+        labSamplingTimer = null;
+      }
+      loggedResults = {};
+      renderEmptyTileWells();
+      renderLabResultsTable();
+      const badge = document.getElementById('labTimerBadge');
+      if (badge) badge.textContent = 'Ready to sample';
+    }
+
+    // ---------------------------------------------------------
+    // MODULE 4: MULTI-ENZYME pH GRAPH EXPLORER (SPEC 2.13)
+    // ---------------------------------------------------------
+    function phBell(ph, peak, halfWidth) {
+      const diff = Math.abs(ph - peak);
+      if (diff >= halfWidth) return 0;
+      return Math.round(Math.pow(Math.cos((Math.PI / 2) * (diff / halfWidth)), 2) * 100);
+    }
+
+    function initPhGraph() {
+      const ticksGroup = document.getElementById('phTicksGroup');
+      if (ticksGroup) {
+        let ticksHtml = '';
+        for (let p = 0; p <= 12; p++) {
+          const x = 60 + p * 48;
+          ticksHtml += `
+            <line x1="${x}" y1="195" x2="${x}" y2="201" stroke="#123B4A" stroke-width="1.5" />
+            <text x="${x}" y="215">${p}</text>
+          `;
+        }
+        ticksGroup.innerHTML = ticksHtml;
+      }
+
+      const buildPhPath = (peak, halfWidth) => {
+        const pts = [];
+        const start = Math.max(0, peak - halfWidth);
+        const end = Math.min(12, peak + halfWidth);
+        for (let p = start; p <= end; p += 0.1) {
+          const x = (60 + p * 48).toFixed(1);
+          const act = phBell(p, peak, halfWidth);
+          const y = (195 - (act / 100) * 160).toFixed(1);
+          pts.push(`${x},${y}`);
+        }
+        const endX = (60 + end * 48).toFixed(1);
+        const startX = (60 + start * 48).toFixed(1);
+        return `M ${startX},195 L ${pts.join(' L ')} L ${endX},195`;
+      };
+
+      // Enzyme X: Stomach protease (pepsin) -> optimum pH 2.0
+      document.getElementById('phPathX').setAttribute('d', buildPhPath(2.0, 2.0));
+      // Enzyme Y: Salivary amylase -> optimum pH 7.0
+      document.getElementById('phPathY').setAttribute('d', buildPhPath(7.0, 2.6));
+      // Enzyme Z: Alkaline small intestine enzyme -> optimum pH 8.5 (reaches 0 by ~11.2)
+      document.getElementById('phPathZ').setAttribute('d', buildPhPath(8.5, 2.7));
+
+      updatePhExplorer(7.0);
+    }
+
+    function updatePhExplorer(val) {
+      const ph = Number(val);
+      const ax = phBell(ph, 2.0, 2.0);
+      const ay = phBell(ph, 7.0, 2.6);
+      const az = phBell(ph, 8.5, 2.7);
+
+      let envDesc = 'Neutral';
+      if (ph < 3.5) envDesc = 'Strongly Acidic (Stomach)';
+      else if (ph < 6.5) envDesc = 'Weakly Acidic';
+      else if (ph <= 7.5) envDesc = 'Neutral (Mouth / Saliva)';
+      else if (ph <= 9.5) envDesc = 'Slightly Alkaline (Small Intestine)';
+      else envDesc = 'Strongly Alkaline';
+
+      document.getElementById('phReadout').textContent = `pH ${ph.toFixed(1)} (${envDesc})`;
+      document.getElementById('actX').textContent = `${ax}%`;
+      document.getElementById('actY').textContent = `${ay}%`;
+      document.getElementById('actZ').textContent = `${az}%`;
+
+      const cx = (60 + ph * 48).toFixed(1);
+      const yX = (195 - (ax / 100) * 160).toFixed(1);
+      const yY = (195 - (ay / 100) * 160).toFixed(1);
+      const yZ = (195 - (az / 100) * 160).toFixed(1);
+
+      const ch = document.getElementById('phCrosshair');
+      ch.setAttribute('x1', cx);
+      ch.setAttribute('x2', cx);
+
+      const dotX = document.getElementById('phDotX');
+      dotX.setAttribute('cx', cx);
+      dotX.setAttribute('cy', yX);
+
+      const dotY = document.getElementById('phDotY');
+      dotY.setAttribute('cx', cx);
+      dotY.setAttribute('cy', yY);
+
+      const dotZ = document.getElementById('phDotZ');
+      dotZ.setAttribute('cx', cx);
+      dotZ.setAttribute('cy', yZ);
+    }
+
+    function checkHclAnswer() {
+      const raw = document.getElementById('hclInput').value.trim().toLowerCase();
+      const fb = document.getElementById('feedback-m4q2');
+      fb.classList.remove('hidden');
+
+      if (raw === 'hydrochloric acid' || raw === 'hcl') {
+        fb.className = 'mt-3 text-xs p-3 rounded-lg bg-nexusGreen/25 border border-nexusGreen text-nexusNavy font-medium';
+        fb.innerHTML = '<strong>✓ Correct!</strong> The stomach lining secretes <strong>hydrochloric acid</strong> (always write the full name in IGCSE exams rather than just HCl) to create the acidic pH 1.5–2 optimum for stomach protease.';
+        markCheckComplete('m4q2');
+      } else if (raw.includes('acid') || raw.includes('bile')) {
+        fb.className = 'mt-3 text-xs p-3 rounded-lg bg-nexusAmber/20 border border-nexusAmber text-nexusNavy font-medium';
+        fb.innerHTML = raw.includes('bile')
+          ? '<strong>⚠️ Careful:</strong> Bile is alkaline and released into the small intestine! What specific acid does the stomach make?'
+          : '<strong>⚠️ Almost there!</strong> Be specific—which mineral acid does the stomach produce? (Starts with <em>hydro...</em>)';
+      } else {
+        fb.className = 'mt-3 text-xs p-3 rounded-lg bg-nexusCoral/15 border border-nexusCoral text-nexusNavy font-medium';
+        fb.innerHTML = '<strong>✗ Try again:</strong> Name the specific two-word acid secreted by the stomach wall (e.g., <em>h__________ acid</em>).';
+      }
+    }
+
+    // ---------------------------------------------------------
+    // MODULE 5: VISUAL DIGESTIVE PATHWAYS & SEGMENTED ORGAN MATRIX
+    // ---------------------------------------------------------
+    function stylePathwayCard(cardNum, status, badgeText, feedbackHtml) {
+      const card = document.getElementById(`pathwayCard-${cardNum}`);
+      const badge = document.getElementById(`pathwayBadge-${cardNum}`);
+      const fb = document.getElementById(`pathwayFeedback-${cardNum}`);
+      if (!card || !badge || !fb) return;
+
+      if (status === 'correct') {
+        card.className = 'rounded-xl border-2 border-nexusGreen bg-nexusGreen/10 p-4 sm:p-5 transition-all space-y-4';
+        badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-nexusGreen/30 border border-nexusGreen text-nexusNavy';
+        badge.textContent = badgeText || '✓ Complete';
+      } else if (status === 'warning') {
+        card.className = 'rounded-xl border-2 border-nexusAmber bg-nexusAmber/10 p-4 sm:p-5 transition-all space-y-4';
+        badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-nexusAmber/30 border border-nexusAmber text-nexusNavy';
+        badge.textContent = badgeText || '⚠️ Check Selection';
+      } else if (status === 'incorrect') {
+        card.className = 'rounded-xl border-2 border-nexusCoral bg-nexusCoral/10 p-4 sm:p-5 transition-all space-y-4';
+        badge.className = 'text-xs font-extrabold px-2.5 py-0.5 rounded-md bg-nexusCoral/20 border border-nexusCoral text-nexusCoral';
+        badge.textContent = badgeText || '✗ Try Again';
+      } else {
+        card.className = 'rounded-xl border-2 border-nexusBorder bg-nexusBg p-4 sm:p-5 transition-all space-y-4';
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-md bg-white border border-nexusBorder text-nexusGrey';
+        badge.textContent = badgeText || 'Select Enzyme';
+      }
+
+      if (feedbackHtml) {
+        fb.classList.remove('hidden');
+        const bgClass = status === 'correct'
+          ? 'bg-nexusGreen/25 border border-nexusGreen text-nexusNavy'
+          : status === 'warning'
+            ? 'bg-nexusAmber/25 border border-nexusAmber text-nexusNavy'
+            : 'bg-nexusCoral/15 border border-nexusCoral text-nexusNavy';
+        fb.className = `text-xs font-semibold px-3 py-2 rounded-lg ${bgClass}`;
+        fb.innerHTML = feedbackHtml;
+      } else {
+        fb.classList.add('hidden');
+        fb.innerHTML = '';
+      }
+    }
+
+    function triggerCatalystPop(badgeId) {
+      const el = document.getElementById(badgeId);
+      if (!el) return;
+      el.classList.remove('catalyst-pop');
+      void el.offsetWidth;
+      el.classList.add('catalyst-pop');
+    }
+
+    function validatePathwaysLive(isFinalCheck) {
+      const e1a = document.getElementById('eq1a').value;
+      const e1b = document.getElementById('eq1b').value;
+      const e2 = document.getElementById('eq2').value;
+      const e3 = document.getElementById('eq3a').value;
+
+      let p1Ok = false;
+      let p2Ok = false;
+      let p3Ok = false;
+
+      // Pathway 1: Starch -> (Amylase) -> Maltose -> (Maltase) -> Glucose
+      if (!e1a && !e1b) {
+        if (isFinalCheck) {
+          stylePathwayCard(1, 'incorrect', '✗ Missing Enzymes', 'Select both Step 1 (<strong>Amylase</strong>) and Step 2 (<strong>Maltase</strong>) to complete carbohydrate digestion.');
+        } else {
+          stylePathwayCard(1, 'neutral', 'Select 2 Enzymes', '');
+        }
+      } else if (e1a === 'amylase' && e1b === 'maltase') {
+        p1Ok = true;
+        triggerCatalystPop('scissorBadge-1a');
+        triggerCatalystPop('scissorBadge-1b');
+        stylePathwayCard(1, 'correct', '✓ Correct Pathway', '✓ <strong>Amylase</strong> digests starch into maltose, and <strong>maltase</strong> finishes breaking maltose into soluble glucose!');
+      } else if (e1a === 'maltase' && e1b === 'amylase') {
+        stylePathwayCard(1, 'warning', '⚠️ Order Swapped', 'Almost! Swap the order: <strong>Amylase</strong> acts first on starch to make maltose; <strong>Maltase</strong> acts second on maltose to release glucose.');
+      } else if (e1b === 'bile') {
+        stylePathwayCard(1, 'warning', '⚠️ Misconception', 'Careful: <strong>Bile</strong> is not an enzyme and does not digest sugars! Look for the enzyme named after its substrate, <em>maltose</em>.');
+      } else if ((e1a && e1a !== 'amylase') || (e1b && e1b !== 'maltase')) {
+        stylePathwayCard(1, 'incorrect', '✗ Check Catalyst', 'Remember: <strong>Amylase</strong> breaks starch → maltose (Step 1), and <strong>Maltase</strong> breaks maltose → glucose (Step 2).');
+      } else {
+        stylePathwayCard(1, 'neutral', '1 of 2 Selected', isFinalCheck ? 'Now choose the second catalyst in the starch pathway!' : '');
+      }
+
+      // Pathway 2: Protein -> (Protease) -> Amino Acids
+      if (!e2) {
+        if (isFinalCheck) {
+          stylePathwayCard(2, 'incorrect', '✗ Missing Enzyme', 'Choose the enzyme group that digests folded proteins into amino acids.');
+        } else {
+          stylePathwayCard(2, 'neutral', 'Select Enzyme', '');
+        }
+      } else if (e2 === 'protease') {
+        p2Ok = true;
+        triggerCatalystPop('scissorBadge-2');
+        stylePathwayCard(2, 'correct', '✓ Correct Pathway', '✓ <strong>Protease</strong> enzymes (like pepsin in the stomach and trypsin from the pancreas) digest proteins into soluble amino acids.');
+      } else if (e2 === 'hcl') {
+        stylePathwayCard(2, 'warning', '⚠️ Acid vs. Enzyme', 'Exam trap! <strong>Hydrochloric acid</strong> provides the acidic optimum pH (1.5–2) in the stomach, whereas <strong>protease</strong> is the enzyme that digests protein.');
+      } else {
+        stylePathwayCard(2, 'incorrect', '✗ Wrong Substrate', 'Match the enzyme name to <em>protein</em>: <strong>Protease</strong> digests proteins into amino acids.');
+      }
+
+      // Pathway 3: Lipid -> (Lipase) -> Glycerol + 3 Fatty Acids
+      if (!e3) {
+        if (isFinalCheck) {
+          stylePathwayCard(3, 'incorrect', '✗ Missing Enzyme', 'Choose the enzyme that digests lipids into glycerol and 3 fatty acids.');
+        } else {
+          stylePathwayCard(3, 'neutral', 'Select Enzyme', '');
+        }
+      } else if (e3 === 'lipase') {
+        p3Ok = true;
+        triggerCatalystPop('scissorBadge-3');
+        stylePathwayCard(3, 'correct', '✓ Correct Pathway', '✓ <strong>Lipase</strong> chemically breaks the bonds in lipids to release <strong>glycerol and 3 fatty acids</strong>!');
+      } else if (e3 === 'bile') {
+        stylePathwayCard(3, 'warning', '⚠️ Classic Exam Trap!', '<strong>Bile is NOT an enzyme!</strong> Bile physically emulsifies fat globules into tiny droplets, whereas <strong>lipase</strong> is the enzyme that digests lipids into glycerol and fatty acids.');
+      } else {
+        stylePathwayCard(3, 'incorrect', '✗ Wrong Substrate', 'Match the enzyme name to <em>lipids</em>: <strong>Lipase</strong> digests lipids into glycerol and 3 fatty acids.');
+      }
+
+      return p1Ok && p2Ok && p3Ok;
+    }
+
+    function checkEquations() {
+      const allOk = validatePathwaysLive(true);
+      const fb = document.getElementById('equationsFeedback');
+      if (!fb) return;
+
+      if (allOk) {
+        fb.className = 'text-xs sm:text-sm font-bold text-nexusNavy bg-nexusGreen/25 border border-nexusGreen px-3.5 py-2 rounded-lg';
+        fb.textContent = '✓ All 3 digestive breakdown pathways mastered! You are ready to fill in every missing enzyme on your Revision Mat.';
+        markCheckComplete('m5_eq');
+      } else {
+        fb.className = 'text-xs sm:text-sm font-bold text-nexusCoral bg-nexusCoral/15 border border-nexusCoral px-3.5 py-2 rounded-lg';
+        fb.textContent = '✗ Review the highlighted reaction cards above to complete all 3 pathways.';
+      }
+    }
+
+    function resetEquations() {
+      ['eq1a', 'eq1b', 'eq2', 'eq3a'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      stylePathwayCard(1, 'neutral', 'Select 2 Enzymes', '');
+      stylePathwayCard(2, 'neutral', 'Select Enzyme', '');
+      stylePathwayCard(3, 'neutral', 'Select Enzyme', '');
+      const fb = document.getElementById('equationsFeedback');
+      if (fb) {
+        fb.className = 'text-xs sm:text-sm font-semibold';
+        fb.textContent = '';
+      }
+    }
+
+    // Task 5.2: Direct One-Click [ ✓ | ✗ ] Segmented Toggle Organ Matrix
+    const ORGANS = [
+      { key: 'salivary', label: 'Salivary Glands' },
+      { key: 'stomach', label: 'Stomach' },
+      { key: 'pancreas', label: 'Pancreas' },
+      { key: 'intestine', label: 'Small Intestine' }
+    ];
+
+    const ORGAN_MATRIX_ROWS = [
+      {
+        key: 'amylase',
+        name: 'Amylase',
+        lockedExample: true,
+        expected: { salivary: true, stomach: false, pancreas: true, intestine: true }
+      },
+      {
+        key: 'lipase',
+        name: 'Lipase',
+        lockedExample: false,
+        expected: { salivary: false, stomach: false, pancreas: true, intestine: true }
+      },
+      {
+        key: 'protease',
+        name: 'Protease',
+        lockedExample: false,
+        expected: { salivary: false, stomach: true, pancreas: true, intestine: true }
+      }
+    ];
+
+    let organSelections = {};
+
+    function initOrganGrid() {
+      organSelections = {
+        lipase: { salivary: null, stomach: null, pancreas: null, intestine: null },
+        protease: { salivary: null, stomach: null, pancreas: null, intestine: null }
+      };
+      renderOrganGrid();
+    }
+
+    function setOrganCell(enzymeKey, organKey, val) {
+      if (!organSelections[enzymeKey]) return;
+      organSelections[enzymeKey][organKey] = val;
+      const fb = document.getElementById('organGridFeedback');
+      if (fb) fb.textContent = '';
+      renderOrganGrid();
+    }
+
+    function renderOrganGrid(showValidation = false) {
+      const tbody = document.getElementById('organGridBody');
+      if (!tbody) return;
+
+      tbody.innerHTML = ORGAN_MATRIX_ROWS.map(row => {
+        if (row.lockedExample) {
+          return `
+            <tr class="bg-nexusBg/70">
+              <td class="py-3.5 px-4 text-left font-extrabold text-nexusNavy">
+                <div class="flex items-center gap-2">
+                  <span>${row.name}</span>
+                  <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-nexusBlue/15 text-nexusTeal">Worked Example</span>
+                </div>
+              </td>
+              ${ORGANS.map(org => {
+                const isTick = row.expected[org.key];
+                return `
+                  <td class="py-3 px-3">
+                    <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg font-extrabold text-base border ${
+                      isTick
+                        ? 'bg-nexusGreen/25 border-nexusGreen text-nexusNavy'
+                        : 'bg-nexusBg border-nexusBorder text-nexusGrey'
+                    }">${isTick ? '✓' : '✗'}</span>
+                  </td>
+                `;
+              }).join('')}
+            </tr>
+          `;
+        }
+
+        return `
+          <tr>
+            <td class="py-3.5 px-4 text-left font-extrabold text-nexusNavy">${row.name}</td>
+            ${ORGANS.map(org => {
+              const currentVal = organSelections[row.key][org.key];
+              const expectedVal = row.expected[org.key];
+
+              let wrapperRing = 'border-nexusBorder bg-nexusBg';
+              if (showValidation) {
+                const isCellCorrect = currentVal !== null && currentVal === expectedVal;
+                wrapperRing = isCellCorrect
+                  ? 'border-nexusGreen bg-nexusGreen/15 ring-2 ring-nexusGreen/40'
+                  : 'border-nexusCoral bg-nexusCoral/10 ring-2 ring-nexusCoral/40';
+              }
+
+              const tickActive = currentVal === true;
+              const crossActive = currentVal === false;
+
+              return `
+                <td class="py-3 px-2.5">
+                  <div class="inline-flex items-center rounded-xl border-2 ${wrapperRing} p-1 gap-1 shadow-sm" role="group" aria-label="${row.name} in ${org.label}">
+                    <button
+                      type="button"
+                      onclick="setOrganCell('${row.key}', '${org.key}', true)"
+                      title="Produced here (Tick)"
+                      class="w-9 h-8 rounded-lg text-sm font-extrabold transition ${
+                        tickActive
+                          ? 'bg-nexusGreen text-nexusNavy shadow-sm scale-105'
+                          : 'bg-white text-nexusGrey hover:text-nexusNavy hover:bg-nexusGreen/20'
+                      }"
+                    >✓</button>
+                    <button
+                      type="button"
+                      onclick="setOrganCell('${row.key}', '${org.key}', false)"
+                      title="Not produced here (Cross)"
+                      class="w-9 h-8 rounded-lg text-sm font-extrabold transition ${
+                        crossActive
+                          ? 'bg-nexusCoral text-white shadow-sm scale-105'
+                          : 'bg-white text-nexusGrey hover:text-nexusCoral hover:bg-nexusCoral/15'
+                      }"
+                    >✗</button>
+                  </div>
+                </td>
+              `;
+            }).join('')}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function checkOrganGrid() {
+      let correctCells = 0;
+      let missingCells = 0;
+
+      ORGAN_MATRIX_ROWS.filter(r => !r.lockedExample).forEach(row => {
+        ORGANS.forEach(org => {
+          const val = organSelections[row.key][org.key];
+          if (val === null) missingCells++;
+          else if (val === row.expected[org.key]) correctCells++;
+        });
+      });
+
+      renderOrganGrid(true);
+      const fb = document.getElementById('organGridFeedback');
+      if (!fb) return;
+
+      if (correctCells === 8) {
+        fb.className = 'text-xs sm:text-sm font-bold text-nexusNavy bg-nexusGreen/25 border border-nexusGreen px-3.5 py-2 rounded-lg';
+        fb.textContent = '✓ 8/8 cells correct! Remember: Pancreas & Small Intestine make all 3; Stomach makes Protease only; Salivary Glands make Amylase only.';
+        markCheckComplete('m5_grid');
+      } else if (missingCells > 0) {
+        fb.className = 'text-xs sm:text-sm font-bold text-nexusAmber bg-nexusAmber/20 border border-nexusAmber px-3.5 py-2 rounded-lg';
+        fb.textContent = `⚠️ Please choose ✓ or ✗ for all cells (${missingCells} cell${missingCells === 1 ? '' : 's'} still unselected). Currently ${correctCells}/8 correct.`;
+      } else {
+        fb.className = 'text-xs sm:text-sm font-bold text-nexusCoral bg-nexusCoral/15 border border-nexusCoral px-3.5 py-2 rounded-lg';
+        fb.textContent = `✗ ${correctCells}/8 correct. Hint: Both Pancreas and Small Intestine get ✓ for Lipase and Protease, while Stomach only produces Protease!`;
+      }
+    }
+
+    function resetOrganGrid() {
+      const fb = document.getElementById('organGridFeedback');
+      if (fb) {
+        fb.className = 'text-xs sm:text-sm font-semibold flex-1';
+        fb.textContent = '';
+      }
+      initOrganGrid();
+    }
+
+    // ---------------------------------------------------------
+    // MODULE 6: THE DUAL ROLE OF BILE (SPEC 2.31)
+    // ---------------------------------------------------------
+    function setBileMode(withBile) {
+      const btnNo = document.getElementById('btnNoBile');
+      const btnYes = document.getElementById('btnWithBile');
+      const duct = document.getElementById('bileDuctFlow');
+      const bg = document.getElementById('duodenumBg');
+      const pill = document.getElementById('chamberPhPill');
+      const pillText = document.getElementById('chamberPhText');
+      const giantGroup = document.getElementById('giantLipidGroup');
+      const emulGroup = document.getElementById('emulsifiedGroup');
+      const footer = document.getElementById('chamberRateFooter');
+      const badge1 = document.getElementById('bileBadge1');
+      const badge2 = document.getElementById('bileBadge2');
+      const card1 = document.getElementById('bileCard1');
+      const card2 = document.getElementById('bileCard2');
+
+      if (!btnNo || !btnYes) return;
+
+      if (withBile) {
+        btnNo.className = 'px-3.5 py-1.5 rounded-md text-xs font-bold text-nexusNavy hover:bg-nexusBg transition';
+        btnYes.className = 'px-3.5 py-1.5 rounded-md text-xs font-bold bg-nexusTeal text-white transition shadow-sm';
+
+        duct.setAttribute('stroke', '#C4D600');
+        bg.setAttribute('fill', '#F0FAFC');
+        bg.setAttribute('stroke', '#00AFD7');
+
+        pill.setAttribute('fill', '#17657A');
+        pillText.textContent = 'Alkaline pH 8.2 (Optimum for Lipase!)';
+
+        giantGroup.classList.add('hidden');
+        emulGroup.classList.remove('hidden');
+
+        footer.setAttribute('fill', '#17657A');
+        footer.textContent = 'Lipid Digestion Rate: RAPID (Large Surface Area + Optimum pH)';
+
+        badge1.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-nexusGreen/30 text-nexusNavy';
+        badge1.textContent = '✓ Active (pH ~8)';
+        badge2.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-nexusGreen/30 text-nexusNavy';
+        badge2.textContent = '✓ Emulsified!';
+
+        card1.className = 'p-4 rounded-xl border-2 border-nexusBlue bg-nexusBlue/5 transition';
+        card2.className = 'p-4 rounded-xl border-2 border-nexusBlue bg-nexusBlue/5 transition';
+      } else {
+        btnNo.className = 'px-3.5 py-1.5 rounded-md text-xs font-bold bg-nexusCoral text-white transition shadow-sm';
+        btnYes.className = 'px-3.5 py-1.5 rounded-md text-xs font-bold text-nexusNavy hover:bg-nexusBg transition';
+
+        duct.setAttribute('stroke', '#DCE5E7');
+        bg.setAttribute('fill', '#FFF5F2');
+        bg.setAttribute('stroke', '#E76F51');
+
+        pill.setAttribute('fill', '#E76F51');
+        pillText.textContent = 'Acidic pH 2.0 (Lipase Denatured!)';
+
+        giantGroup.classList.remove('hidden');
+        emulGroup.classList.add('hidden');
+
+        footer.setAttribute('fill', '#E76F51');
+        footer.textContent = 'Lipid Digestion Rate: VERY SLOW (Low Surface Area + Acidic pH)';
+
+        badge1.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-nexusCoral/15 text-nexusCoral';
+        badge1.textContent = 'Inactive';
+        badge2.className = 'text-[11px] font-bold px-2 py-0.5 rounded bg-nexusCoral/15 text-nexusCoral';
+        badge2.textContent = 'Inactive';
+
+        card1.className = 'p-4 rounded-xl border border-nexusBorder bg-nexusBg transition';
+        card2.className = 'p-4 rounded-xl border border-nexusBorder bg-nexusBg transition';
+      }
+    }
+
+    function checkBileCloze() {
+      const b1 = document.getElementById('bileBlank1').value;
+      const b2 = document.getElementById('bileBlank2').value;
+      const b3 = document.getElementById('bileBlank3').value;
+      const b4 = document.getElementById('bileBlank4').value;
+      const fb = document.getElementById('bileClozeFeedback');
+      fb.classList.remove('hidden');
+
+      if (b1 === 'alkaline' && b2 === 'neutralises' && b3 === 'emulsifies' && b4 === 'sa') {
+        fb.className = 'text-xs sm:text-sm p-3 rounded-lg bg-nexusGreen/25 border border-nexusGreen text-nexusNavy font-medium';
+        fb.innerHTML = '<strong>✓ Full 4/4 Exam Marks!</strong> You nailed both roles: (1) alkaline bile <strong>neutralises</strong> stomach acid for optimum pH, and (2) <strong>emulsifies</strong> lipids into tiny droplets to increase <strong>surface area</strong> for lipase.';
+        markCheckComplete('m6_cloze');
+      } else if (b1 === 'acidic' || b2 === 'denatures' || b3 === 'digests') {
+        fb.className = 'text-xs sm:text-sm p-3 rounded-lg bg-nexusAmber/20 border border-nexusAmber text-nexusNavy font-medium';
+        fb.innerHTML = '<strong>⚠️ Watch out for misconceptions:</strong> Bile is an <em>alkaline liquid</em> (not an enzyme, so it never chemically digests lipids—it <strong>emulsifies</strong> them), and acids are <strong>neutralised</strong> (only proteins denature!).';
+      } else {
+        fb.className = 'text-xs sm:text-sm p-3 rounded-lg bg-nexusCoral/15 border border-nexusCoral text-nexusNavy font-medium';
+        fb.innerHTML = '<strong>✗ Not all 4 blanks are correct yet:</strong> Check each dropdown carefully so both neutralisation and emulsification/surface area are accurate.';
+      }
+    }
+
+    // ---------------------------------------------------------
+    // MODULE 7: READINESS DASHBOARD, RESET & FILE DOWNLOAD
+    // ---------------------------------------------------------
+    function renderSummaryDashboard() {
+      const done = state.completedChecks.size;
+      const pct = Math.round((done / TOTAL_CHECKS) * 100);
+      const xp = done * 100;
+
+      const bigScore = document.getElementById('summaryBigScore');
+      const enc = document.getElementById('summaryEncouragement');
+      const sumXp = document.getElementById('summaryXp');
+      const grid = document.getElementById('specBreakdownGrid');
+
+      if (bigScore) bigScore.textContent = `${done} / ${TOTAL_CHECKS} Checks Completed (${pct}%)`;
+      if (sumXp) sumXp.textContent = `${xp} XP`;
+
+      if (enc) {
+        if (done === TOTAL_CHECKS) {
+          enc.textContent = '🎉 Outstanding! You have mastered every Edexcel IGCSE Enzyme & Digestion concept—you are 100% ready to ace your Revision Mat!';
+        } else if (done >= 10) {
+          enc.textContent = 'Almost there! Review any remaining modules below to reach 100% worksheet readiness.';
+        } else {
+          enc.textContent = 'Click any module card below to jump straight to remaining interactive checks.';
+        }
+      }
+
+      if (grid) {
+        grid.innerHTML = state.specMeta.map(meta => {
+          const checks = state.moduleChecks[meta.mod];
+          const doneCount = checks.filter(c => state.completedChecks.has(c)).length;
+          const isComplete = doneCount === checks.length;
+
+          return `
+            <div class="rounded-xl border-2 p-4 flex flex-col justify-between gap-3 transition ${
+              isComplete ? 'border-nexusGreen bg-nexusGreen/10' : 'border-nexusBorder bg-nexusBg'
+            }">
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold uppercase text-nexusTeal">${meta.code}</span>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded ${
+                    isComplete ? 'bg-nexusGreen/35 text-nexusNavy' : 'bg-white border border-nexusBorder text-nexusGrey'
+                  }">${doneCount} / ${checks.length} Checks</span>
+                </div>
+                <h4 class="text-sm sm:text-base font-extrabold text-nexusNavy">${meta.title}</h4>
+                <p class="text-xs text-nexusGrey leading-relaxed">${meta.desc}</p>
+              </div>
+              <button onclick="switchModule(${meta.mod})" class="self-start text-xs font-bold text-nexusBlue hover:text-nexusTeal">
+                ${isComplete ? 'Review Module →' : 'Complete Checks →'}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function resetEntireLesson() {
+      state.completedChecks.clear();
+      resetLabels();
+      resetLabTable();
+      testedTemps.clear();
+      resetEquations();
+      resetOrganGrid();
+      setBileMode(false);
+
+      // Clear MCQ feedback banners & button highlights
+      document.querySelectorAll('[id^="feedback-m"]').forEach(el => {
+        el.classList.add('hidden');
+        el.innerHTML = '';
+      });
+      document.querySelectorAll('[id^="mcq-m"] button').forEach(btn => {
+        btn.classList.remove('border-nexusGreen', 'bg-nexusGreen/20', 'border-nexusCoral', 'bg-nexusCoral/15', 'font-bold');
+      });
+
+      // Reset curve builder, HCl input, and bile cloze
+      ['curvePart1', 'curvePart2', 'curvePart3', 'hclInput', 'bileBlank1', 'bileBlank2', 'bileBlank3', 'bileBlank4'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+      });
+      ['curveBuilderFeedback', 'bileClozeFeedback'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.classList.add('hidden');
+          el.innerHTML = '';
+        }
+      });
+
+      updateProgressUI();
+      renderSummaryDashboard();
+    }
+
+    function downloadLessonFile() {
+      try {
+        const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'igcse enzyme.html';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error('Download error:', err);
+      }
+    }
+
+    // ---------------------------------------------------------
+    // INITIALISE ALL INTERACTIVE MODULES ON PAGE LOAD
+    // ---------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      initLabelChallenge();
+      buildTempGraphCurve();
+      initTempCanvas();
+      updateTempSim(37);
+      animateTempChamber();
+      initSpottingTile();
+      initPhGraph();
+      initOrganGrid();
+      setBileMode(false);
+      updateProgressUI();
+    });
+
+    window.addEventListener('resize', () => {
+      resizeTempCanvas();
+    });
+  </script>
+</body>
+</html>
